@@ -12,6 +12,6 @@ import java.math.BigDecimal;
 public class PropertyController {
    @GetMapping("/summary")
    public PropertySummary getSummary() {
-       return new PropertySummary(3, BigDecimal.valueOf(12_000_000), BigDecimal.valueOf(8_299_953), BigDecimal.valueOf(3_700_047), 41.4);
+       return new PropertySummary(3, BigDecimal.valueOf(12_000_000), BigDecimal.valueOf(8_299_953), BigDecimal.valueOf(3_700_047), 62.9);
    }
 }
