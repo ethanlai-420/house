@@ -1,9 +1,10 @@
 package com.finalproject.realestate.service;
+
 import java.math.*;
 
 public class MortgageCalculator {
     // 小數點精確度
-    private static final int SCALE = 20;
+    static final int SCALE = 20;
 
     // 利率轉換方法
     public static BigDecimal monthlyRate(BigDecimal annualRate) {
@@ -27,7 +28,8 @@ public class MortgageCalculator {
         BigDecimal denominator = factor.subtract(BigDecimal.ONE);
 
         // 當期應繳金額(四捨五入)
-        BigDecimal m = loanAmount.multiply(numerator.divide(denominator, SCALE, RoundingMode.HALF_UP)).setScale(0, RoundingMode.HALF_UP);
+        BigDecimal m = loanAmount.multiply(numerator.divide(denominator, SCALE, RoundingMode.HALF_UP)).setScale(0,
+                RoundingMode.HALF_UP);
         return m;
     }
 

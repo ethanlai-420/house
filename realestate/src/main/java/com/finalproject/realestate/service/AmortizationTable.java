@@ -1,10 +1,11 @@
 package com.finalproject.realestate.service;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.ArrayList;
 
 public class AmortizationTable {
-    
+
     // 生成攤還表
     public static List<AmortizationRow> generateTable(BigDecimal loanAmount, BigDecimal annualRate, int years) {
         // 宣告空白rows，放入AmortizationRow
@@ -18,7 +19,7 @@ public class AmortizationTable {
 
         // 期末本金：初始值設定為貸款金額，放在迴圈外
         BigDecimal endingPrincipal = loanAmount;
-        
+
         // 迴圈計算每期的攤還資訊
         for (int i = 1; i <= periods; i++) {
             // 期數
@@ -35,11 +36,11 @@ public class AmortizationTable {
 
             // 當期應繳本金
             BigDecimal principal = MortgageCalculator.principal(payment, interest);
-            
+
             // 期末本金：期初本金 - 當期應繳本金
             endingPrincipal = beginningPrincipal.subtract(principal);
 
-            // 將每期的攤還資訊加入rows          
+            // 將每期的攤還資訊加入rows
             rows.add(new AmortizationRow(period, beginningPrincipal, interest, payment, principal, endingPrincipal));
         }
         return rows;
