@@ -11,7 +11,7 @@ public class MortgageCalculator {
     }
 
     // 計算當期應繳金額
-    public static BigDecimal payment(BigDecimal mortgagePrincipal, BigDecimal annualRate, int periods) {
+    public static BigDecimal payment(BigDecimal loanAmount, BigDecimal annualRate, int periods) {
 
         // 轉換為月利率
         BigDecimal r = monthlyRate(annualRate);
@@ -27,7 +27,7 @@ public class MortgageCalculator {
         BigDecimal denominator = factor.subtract(BigDecimal.ONE);
 
         // 當期應繳金額(四捨五入)
-        BigDecimal m = mortgagePrincipal.multiply(numerator.divide(denominator, SCALE, RoundingMode.HALF_UP)).setScale(0, RoundingMode.HALF_UP);
+        BigDecimal m = loanAmount.multiply(numerator.divide(denominator, SCALE, RoundingMode.HALF_UP)).setScale(0, RoundingMode.HALF_UP);
         return m;
     }
 

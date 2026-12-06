@@ -6,7 +6,7 @@ import java.util.ArrayList;
 public class AmortizationTable {
     
     // 生成攤還表
-    public static List<AmortizationRow> generateTable(BigDecimal mortgagePrincipal, BigDecimal annualRate, int years) {
+    public static List<AmortizationRow> generateTable(BigDecimal loanAmount, BigDecimal annualRate, int years) {
         // 宣告空白rows，放入AmortizationRow
         List<AmortizationRow> rows = new ArrayList<>();
 
@@ -14,10 +14,10 @@ public class AmortizationTable {
         int periods = years * 12;
 
         // 每期應繳金額
-        BigDecimal monthlyPayment = MortgageCalculator.payment(mortgagePrincipal, annualRate, periods);
+        BigDecimal monthlyPayment = MortgageCalculator.payment(loanAmount, annualRate, periods);
 
         // 期末本金：初始值設定為貸款金額，放在迴圈外
-        BigDecimal endingPrincipal = mortgagePrincipal;
+        BigDecimal endingPrincipal = loanAmount;
         
         // 迴圈計算每期的攤還資訊
         for (int i = 1; i <= periods; i++) {
