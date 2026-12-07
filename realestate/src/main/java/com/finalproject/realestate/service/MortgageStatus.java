@@ -36,7 +36,8 @@ public record MortgageStatus(
         BigDecimal loanAmount = table.get(0).beginningPrincipal();
 
         // 取得第k期的剩餘本金（第0期代表貸款未滿1個月，尚未開始繳納）
-        BigDecimal remainingPrincipal = k == 0 ? table.get(k).beginningPrincipal() : table.get(k - 1).endingPrincipal();
+        BigDecimal remainingPrincipal = k == 0 ? table.get(k).beginningPrincipal()
+                : table.get(k - 1).endingPrincipal();
 
         // 取得第k期已還本金 = 總貸款 - 第k期剩餘本金
         BigDecimal paidPrincipal = loanAmount.subtract(remainingPrincipal);
@@ -72,15 +73,18 @@ public record MortgageStatus(
                 RoundingMode.HALF_UP).multiply(new BigDecimal("100")).setScale(1, RoundingMode.HALF_UP);
 
         // 比例：總繳款進度% = 第k期累計繳款 / 預估總繳款
-        BigDecimal paidPaymentPercent = paidPayment.divide(totalPayment, MortgageCalculator.SCALE, RoundingMode.HALF_UP)
+        BigDecimal paidPaymentPercent = paidPayment
+                .divide(totalPayment, MortgageCalculator.SCALE, RoundingMode.HALF_UP)
                 .multiply(new BigDecimal("100")).setScale(1, RoundingMode.HALF_UP);
 
         // 下一期攤還資訊（k+1期）
         AmortizationRow nextRow = k <= table.size() - 1 ? table.get(k) : null;
 
         // 建構record MortgageStatus，帶入上述參數
-        return new MortgageStatus(paidPeriods, totalPeriods, remainingPrincipal, paidPrincipal, paidPrincipalPercent,
-                paidInterest, totalInterest, totalInterestPercent, paidPayment, totalPayment, paidPaymentPercent,
+        return new MortgageStatus(paidPeriods, totalPeriods, remainingPrincipal, paidPrincipal,
+                paidPrincipalPercent,
+                paidInterest, totalInterest, totalInterestPercent, paidPayment, totalPayment,
+                paidPaymentPercent,
                 nextRow);
     }
 }
