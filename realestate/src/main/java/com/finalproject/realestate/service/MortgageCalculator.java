@@ -1,6 +1,12 @@
 package com.finalproject.realestate.service;
 
+import java.io.InputStream;
 import java.math.*;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.InputMismatchException;
+
+import org.xml.sax.InputSource;
 
 public class MortgageCalculator {
     // 小數點精確度
@@ -42,5 +48,15 @@ public class MortgageCalculator {
     // 當期應繳本金=當期應繳金額-當期應繳利息
     public static BigDecimal principal(BigDecimal payment, BigDecimal interest) {
         return payment.subtract(interest).setScale(0, RoundingMode.HALF_UP);
+    }
+
+    // 已繳期數：從貸款開始日期到今天，經過的完整月數（0～n）
+    public static int paidPeriods(LocalDate startDate, LocalDate today, int totalPeriods) {
+        // 計算2個日期相距幾個月
+        long paidPeriods = ChronoUnit.MONTHS.between(startDate, today);
+
+        // 期數需在0～totalPeriods範圍內
+        paidPeriods = Math.max(0, Math.min(paidPeriods, totalPeriods));
+        return (int) paidPeriods;
     }
 }
