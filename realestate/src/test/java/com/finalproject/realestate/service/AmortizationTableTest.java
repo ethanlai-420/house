@@ -77,10 +77,10 @@ public class AmortizationTableTest {
             // 1. 每期應繳金額、期末本金
             for (AmortizationRow row : table) {
                 // 每期應繳金額 ＝ 當期應繳本金 ＋ 當期應繳利息
-                assertEquals(row.payment(), row.principal().add(row.interest()));
+                assertEquals(row.principal().add(row.interest()), row.payment());
 
                 // 期末本金 ＝ 期初本金 − 當期應繳本金
-                assertEquals(row.endingPrincipal(), row.beginningPrincipal().subtract(row.principal()));
+                assertEquals(row.beginningPrincipal().subtract(row.principal()), row.endingPrincipal());
             }
 
             // 2. 全部的本金加起來 ＝ 貸款金額
@@ -158,7 +158,7 @@ public class AmortizationTableTest {
         @Test
         void 第240期_期末結清() {
             // 1. 執行
-            AmortizationRow row = table.get(239); // 取得第360期的攤還資訊
+            AmortizationRow row = table.get(239); // 取得第240期的攤還資訊
 
             // 2. 比對
             assertEquals(240, row.period()); // 期數

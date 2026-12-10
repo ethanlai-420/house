@@ -9,7 +9,7 @@ public class AmortizationTable {
     // 生成攤還表
     public static List<AmortizationRow> generateTable(BigDecimal loanAmount, BigDecimal annualRate, int years) {
         // 宣告空白rows，放入AmortizationRow
-        List<AmortizationRow> rows = new ArrayList<>();
+        List<AmortizationRow> table = new ArrayList<>();
 
         // 期數
         int periods = years * 12;
@@ -41,8 +41,8 @@ public class AmortizationTable {
             endingPrincipal = beginningPrincipal.subtract(principal);
 
             // 將每期的攤還資訊加入rows
-            rows.add(new AmortizationRow(period, beginningPrincipal, interest, payment, principal, endingPrincipal));
+            table.add(new AmortizationRow(period, beginningPrincipal, interest, payment, principal, endingPrincipal));
         }
-        return rows;
+        return table;
     }
 }

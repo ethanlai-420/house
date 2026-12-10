@@ -8,10 +8,11 @@ import com.finalproject.realestate.dto.PropertySummary;
 import java.math.BigDecimal;
 
 @RestController
-@RequestMapping("/api/properties") 
+@RequestMapping("/api/properties")
 public class PropertyController {
-   @GetMapping("/summary")
-   public PropertySummary getSummary() {
-       return new PropertySummary(3, BigDecimal.valueOf(12_000_000), BigDecimal.valueOf(8_299_953), BigDecimal.valueOf(3_700_047), 62.9);
-   }
+    @GetMapping("/summary")
+    public PropertySummary getSummary() {
+        return new PropertySummary(3, BigDecimal.valueOf(12_000_000), BigDecimal.valueOf(8_299_953),
+                BigDecimal.valueOf(3_700_047), BigDecimal.valueOf(62.9));
+    }
 }

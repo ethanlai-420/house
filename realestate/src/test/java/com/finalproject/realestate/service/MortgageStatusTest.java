@@ -1,6 +1,8 @@
 package com.finalproject.realestate.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -99,7 +101,7 @@ public class MortgageStatusTest {
             assertEquals(new BigDecimal("13122508"), status.totalPayment()); // 預估總繳款
             assertEquals(new BigDecimal("100.0"), status.paidPaymentPercent()); // 已繳款佔比（小數 1 位）
 
-            assertEquals(null, status.nextRow());
+            assertNull(status.nextRow()); // 已還清，沒有下一期
         }
     }
 

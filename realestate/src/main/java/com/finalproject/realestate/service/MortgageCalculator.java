@@ -1,20 +1,15 @@
 package com.finalproject.realestate.service;
 
-import java.io.InputStream;
 import java.math.*;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.InputMismatchException;
 
-import org.xml.sax.InputSource;
+import com.finalproject.realestate.util.MathTools;
 
 public class MortgageCalculator {
-    // 小數點精確度
-    static final int SCALE = 20;
-
-    // 利率轉換方法
+    // 年利率轉換月利率
     public static BigDecimal monthlyRate(BigDecimal annualRate) {
-        return annualRate.divide(new BigDecimal("1200"), SCALE, RoundingMode.HALF_UP);
+        return MathTools.divide(annualRate, new BigDecimal("1200"));
     }
 
     // 計算當期應繳金額
@@ -23,7 +18,6 @@ public class MortgageCalculator {
         // 轉換為月利率
         BigDecimal r = monthlyRate(annualRate);
 
-        // 每期應繳金額
         // factor = (1 + r)^n
         BigDecimal factor = BigDecimal.ONE.add(r).pow(periods);
 
@@ -34,8 +28,7 @@ public class MortgageCalculator {
         BigDecimal denominator = factor.subtract(BigDecimal.ONE);
 
         // 當期應繳金額(四捨五入)
-        BigDecimal m = loanAmount.multiply(numerator.divide(denominator, SCALE, RoundingMode.HALF_UP)).setScale(0,
-                RoundingMode.HALF_UP);
+        BigDecimal m = MathTools.roundInt(loanAmount.multiply(MathTools.divide(numerator, denominator)));
         return m;
     }
 
