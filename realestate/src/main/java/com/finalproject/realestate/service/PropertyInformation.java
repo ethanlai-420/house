@@ -20,8 +20,14 @@ public record PropertyInformation(
 
         // 資產建立時的已繳期數
         Integer paidPeriods) {
+
     // 總價 ＝ 自備款 ＋ 貸款金額
     public BigDecimal totalPrice() {
         return downPayment.add(loanAmount);
+    }
+
+    // 判斷有沒有房貸 ＝ 貸款金額 > 0
+    public boolean hasMortgage() {
+        return loanAmount.compareTo(BigDecimal.ZERO) > 0;
     }
 }
