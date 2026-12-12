@@ -4,6 +4,34 @@ import java.math.BigDecimal;
 import java.util.List;
 import com.finalproject.realestate.util.MathTools;
 
+/**
+ * 房貸狀態：繳完第 k 期之後的快照。
+ *
+ * <p>
+ * 從攤還表取值或加總得到，所有金額都是整數，所以一定加得起來：
+ * <ul>
+ * <li>已還本金 ＋ 剩餘本金 ＝ 貸款金額</li>
+ * <li>已還本金 ＋ 已繳利息 ＝ 已繳款</li>
+ * <li>貸款金額 ＋ 總利息 ＝ 總繳款</li>
+ * </ul>
+ *
+ * <p>
+ * 用在 summary 的房貸餘額、各別房產頁的房貸摘要與下一期應繳。
+ * 要看全部期數請用 {@link AmortizationTable#generateTable}。
+ *
+ * @param paidPeriods          已繳期數 k（0～n）
+ * @param totalPeriods         總期數 n
+ * @param remainingPrincipal   剩餘本金（房貸餘額）
+ * @param paidPrincipal        已還本金
+ * @param paidPrincipalPercent 已還本金 ÷ 貸款金額（%，小數 1 位）
+ * @param paidInterest         已繳利息（第 1～k 期加總）
+ * @param totalInterest        總利息（第 1～n 期加總）
+ * @param totalInterestPercent 總利息 ÷ 貸款金額（%，小數 1 位）
+ * @param paidPayment          已繳款（第 1～k 期應繳加總）
+ * @param totalPayment         總繳款（第 1～n 期應繳加總）
+ * @param paidPaymentPercent   已繳款 ÷ 總繳款（%，小數 1 位）
+ * @param nextRow              下一期（第 k+1 期）；已還清時為 {@code null}
+ */
 public record MortgageStatus(
                 int paidPeriods, // 已繳期數 k
                 int totalPeriods, // 總期數 n
@@ -25,6 +53,17 @@ public record MortgageStatus(
 
                 AmortizationRow nextRow // 下一期攤還資訊（已還清時是 null）
 ) {
+        /**
+         * 從攤還表算出繳完第 k 期的房貸狀態。
+         *
+         * <p>
+         * 例：板橋溫馨三房（9,600,000、2.2%、30 年），k = 65
+         * → 剩餘本金 8,299,953、已繳利息 1,069,268、下一期本金 21,234 ＋ 利息 15,217。
+         *
+         * @param table 完整的攤還表（第 1～n 期），由 {@link AmortizationTable#generateTable} 產生
+         * @param k     已繳期數，0～n；0 表示還沒開始繳，n 表示已還清
+         * @return 繳完第 k 期的房貸狀態
+         */
         public static MortgageStatus of(List<AmortizationRow> table, int k) {
                 // 取得第k期的期數
                 int paidPeriods = k;
