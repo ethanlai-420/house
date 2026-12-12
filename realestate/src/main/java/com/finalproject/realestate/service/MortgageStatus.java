@@ -2,7 +2,6 @@ package com.finalproject.realestate.service;
 
 import java.math.BigDecimal;
 import java.util.List;
-
 import com.finalproject.realestate.util.MathTools;
 
 public record MortgageStatus(

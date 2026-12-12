@@ -59,13 +59,13 @@ public class MathToolsTest {
     @Nested
     class 四捨五入成整數元 {
         @Test
-        void 四捨五入1() {
+        void 小於5_捨去() {
             // 36,451.28
             assertEquals(new BigDecimal("36451"), MathTools.roundInt(new BigDecimal("36451.28")));
         }
 
         @Test
-        void 四捨五入2() {
+        void 剛好5_進位() {
             // 0.5
             assertEquals(new BigDecimal("1"), MathTools.roundInt(new BigDecimal("0.5")));
         }
