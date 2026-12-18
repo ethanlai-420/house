@@ -1,67 +1,181 @@
 package com.finalproject.realestate.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
-
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
 import com.finalproject.realestate.dto.PropertySummary;
+import com.finalproject.realestate.entity.PropertyEntity;
+import com.finalproject.realestate.entity.PropertyMortgageEntity;
+import com.finalproject.realestate.repository.PropertyRepository;
 import com.finalproject.realestate.util.MathTools;
 
+/**
+ * 房產模組的業務邏輯：從資料庫讀取目前使用者的房產，計算攤還表、房貸狀態與總覽。
+ * 
+ * <p>1. 取得攤還表：{@link #getAmortizationTable(PropertyInformation)}
+ * <p>2. 取得房貸狀態：{@link #getMortgageStatus(PropertyInformation)}
+ * <p>3. 計算房產總覽：{@link #getSummary()}
+ */
 @Service
 public class PropertyService {
-    // 三筆示範房產的資料
-    private static final List<PropertyInformation> DEMO_HOUSES = List.of(
-            new PropertyInformation("板橋溫馨三房", "新北市", "板橋區", 8, BigDecimal.valueOf(30.5),
-                    BigDecimal.valueOf(2_400_000), BigDecimal.valueOf(9_600_000), BigDecimal.valueOf(2.2), 30, 65),
-            new PropertyInformation("竹北電梯華廈", "新竹縣", "竹北市", 12, BigDecimal.valueOf(26),
-                    BigDecimal.valueOf(3_000_000), BigDecimal.valueOf(7_000_000), BigDecimal.valueOf(1.9), 20, 103),
-            new PropertyInformation("台南老家透天", "台南市", "東區", 30, BigDecimal.valueOf(35), BigDecimal.valueOf(8_500_000),
-                    BigDecimal.ZERO, null, null, null));
 
-    // 建立攤還表
-    public List<AmortizationRow> getAmortizationTable(PropertyInformation house) {
-        // 有房貸：建立攤還表；無房貸：回傳null
-        return house.hasMortgage()
-                ? AmortizationTable.generateTable(house.loanAmount(), house.annualRate(), house.years())
+    // 欄位：private final 的 PropertyRepository
+    private final PropertyRepository propertyRepository;
+
+    // 建構式：接收 PropertyRepository
+    public PropertyService(PropertyRepository propertyRepository) {
+        this.propertyRepository = propertyRepository;
+    }
+
+    /**
+     * 取得攤還表：以{@link AmortizationTable#generateTable(BigDecimal, BigDecimal, int)}取得某房產的房貸攤還表，無房貸則回傳null
+     * 
+     * @param information 房產資訊，包括：基本(名稱、地址..,)、價格(自備款)、房貸(房貸金額、年利率、年數...)
+     * @return 全部 n 期的攤還表；沒有房貸時回傳 {@code null}
+     */
+    public List<AmortizationRow> getAmortizationTable(PropertyInformation information) {
+        return information.hasMortgage()
+                ? AmortizationTable.generateTable(information.loanAmount(), information.annualRate(),
+                        information.years())
                 : null;
     }
 
-    // 建立房貸狀態
-    public MortgageStatus getMortgageStatus(PropertyInformation house) {
+    /**
+     * 取得房貸狀態：以{@link MortgageStatus#of(List, int)}取得某個房產的當下房貸狀態，包括需特別計算的項目，例如：
+     * <p>1. 已繳期數 {@link MortgageStatus#paidPeriods()}
+     * <p>2. 剩餘本金（房貸餘額）{@link MortgageStatus#remainingPrincipal()}
+     * <p>3. 已還本金 {@link MortgageStatus#paidPrincipal()}
+     * <p>4. 已繳利息（第 1～k 期加總）{@link MortgageStatus#paidInterest()}
+     * <p>5. 已繳款（第 1～k 期應繳加總）{@link MortgageStatus#paidPayment()}
+     * 
+     * @param information 房產資訊，包括：基本(名稱、地址..,)、價格(自備款)、房貸(房貸金額、年利率、年數...)
+     * @return 繳完第 k 期時的房貸狀態；沒有房貸時回傳 {@code null}
+     */
+    public MortgageStatus getMortgageStatus(PropertyInformation information) {
         // 呼叫getAmortizationTable攤還表 -> 無房貸：取得null；有房貸，取得table
-        List<AmortizationRow> table = getAmortizationTable(house);
+        List<AmortizationRow> table = getAmortizationTable(information);
 
         // table不是null，則回傳MortgageStatus
-        return table != null ? MortgageStatus.of(table, house.paidPeriods()) : null;
+        return table != null ? MortgageStatus.of(table, information.paidPeriods()) : null;
     }
 
+    /**
+     * 計算房產總覽：根據{@link PropertySummary}的格式計算，項目如下：
+     * <p>1. 房產筆數 {@link PropertySummary#count()}
+     * <p>2. 房產總金額（各房產的自備款 ＋ 貸款金額加總) {@link PropertySummary#totalPrice()}
+     * <p>3. 總房貸餘額（各房產的剩餘本金加總，沒有房貸時是0) {@link PropertySummary#remainingPrincipal()}
+     * <p>4. 總淨值(房產總金額 - 總房貸餘額 ) {@link PropertySummary#equity()}
+     * <p>5. 貸款成數(總房貸餘額 ÷ 房產總金額) {@link PropertySummary#ltvPercent()}
+     * 
+     * <p>資料來自資料庫，只包含目前使用者的房產。
+     * 沒有房產時：筆數 0、金額都是 0、貸款成數 {@code null}；
+     * 有房產但都沒有房貸時：貸款成數 0.0。
+     *
+     * @return 目前使用者的房產總覽
+     */
+    @Transactional(readOnly = true)
     public PropertySummary getSummary() {
+
+        // 今天（台灣時間）
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Taipei"));
+
+        // 取得使用者userId的房產清單propertyEntities
+        List<PropertyEntity> propertyEntities = propertyRepository.findByUserId(currentUserId());
+
+        // 項目1：房產筆數
+        int count = propertyEntities.size();
 
         BigDecimal totalPrice = BigDecimal.ZERO;
         BigDecimal remainingPrincipal = BigDecimal.ZERO;
 
-        for (PropertyInformation house : DEMO_HOUSES) {
+        for (PropertyEntity entity : propertyEntities) {
+            PropertyInformation information = toInformation(entity, today);
 
-            // TODO 1：房產總金額 ＝ 三間的（自備款 ＋ 貸款）加總
-            totalPrice = totalPrice.add(house.totalPrice());
+            // 項目2：房產總金額 ＝所有房產（自備款 ＋ 貸款）加總
+            totalPrice = totalPrice.add(information.totalPrice());
 
-            // TODO 2：總房貸餘額(剩餘本金加總)
-            MortgageStatus status = getMortgageStatus(house);
+            // 取得各個房產第k期的房貸狀態MortgageStatus
+            MortgageStatus status = getMortgageStatus(information);
 
-            // 有房貸則加總本金餘額，無房貸則為0
+            // 項目3：總房貸餘額 = 有房貸則加總本金餘額，無房貸則為0
             if (status != null) {
                 remainingPrincipal = remainingPrincipal.add(status.remainingPrincipal());
             }
         }
 
-        // TODO 3：貸款成數 = 房貸餘額 / 房產總金額
-        BigDecimal ltvPercent = MathTools.percent(remainingPrincipal, totalPrice);
-
-        // TODO 4：總淨值
+        // 項目4：總淨值
         BigDecimal equity = totalPrice.subtract(remainingPrincipal);
 
-        // TODO 5：return new PropertySummary(…);
-        return new PropertySummary(DEMO_HOUSES.size(), totalPrice, remainingPrincipal, equity, ltvPercent);
+        // 項目5：貸款成數 = 房貸餘額 / 房產總金額
+        BigDecimal ltvPercent = MathTools.percent(remainingPrincipal, totalPrice);
+
+        // return new PropertySummary(…);
+        return new PropertySummary(count, totalPrice, remainingPrincipal, equity, ltvPercent);
+    }
+
+    /**
+     * 目前使用者的 id。
+     *
+     * <p>個人版還沒有登入功能，固定回傳 1；合併時改成從登入狀態取得，其他地方不用改。
+     */
+    private Long currentUserId() {
+        return 1L;
+    }
+
+    /**
+     * 某房產資料的轉換(資料庫格式 -> 房產資訊)：{@code PropertyEntity}轉換為{@code PropertyInformation}
+     * <p>要計算的欄位：
+     * <ul>
+     *   <li>屋齡 ＝ {@code today} 的年份 − 建成年份</li>
+     *   <li>已繳期數 k ＝ 補登期數 ＋ 繳款紀錄筆數</li>
+     * </ul>
+     *
+     * <p>沒有房貸時：{@code loanAmount} 是 0，{@code annualRate}、{@code years}、{@code paidPeriods} 是 {@code null}。
+     * 
+     * <p>欄位對照（資料庫 → PropertyInformation）：
+     * <ul>
+     *   <li>{@link PropertyEntity#getName()} → {@link PropertyInformation#name()}</li>
+     *   <li>{@link PropertyEntity#getDownPayment()} → {@link PropertyInformation#downPayment()}</li>
+     *   <li>{@link PropertyMortgageEntity#getLoanAmount()} → {@link PropertyInformation#loanAmount()}</li>
+     *   <li>{@link PropertyMortgageEntity#getAnnualRate()} → {@link PropertyInformation#annualRate()}</li>
+     *   <li>{@link PropertyMortgageEntity#getYears()} → {@link PropertyInformation#years()}</li>
+     *   <li>{@link PropertyMortgageEntity#getBackfilledPeriods()} + {@link PropertyMortgageEntity#getPayments()}次數 → {@link PropertyInformation#paidPeriods()}</li>
+     * </ul>
+     * 
+     * @param house 房產資料庫{@link PropertyEntity}
+     * @param today 今天日期，以計算屋齡
+     * @return 轉換後的房產資訊{@code PropertyInformation}
+     */
+    private PropertyInformation toInformation(PropertyEntity house, LocalDate today) {
+
+        // 對照基本資訊
+        String name = house.getName(); // 房產名稱
+        String city = house.getCity(); // 城市名稱
+        String district = house.getDistrict(); // 行政區
+        int age = today.getYear() - house.getBuildYear(); // 屋齡
+        BigDecimal area = house.getPing(); // 坪數
+
+        // 對照價格資訊
+        BigDecimal downPayment = house.getDownPayment(); // 自備款
+
+        // 對照房貸資訊
+        PropertyMortgageEntity mortgage = house.getMortgage();
+
+        // 有房貸則計算，無房貸則null(除了loanAmount = 0)
+        if (mortgage == null) {
+            return new PropertyInformation(name, city, district, age, area, downPayment, BigDecimal.ZERO, null, null,
+                    null);
+        }
+
+        BigDecimal loanAmount = mortgage.getLoanAmount(); // 房貸金額
+        BigDecimal annualRate = mortgage.getAnnualRate(); // 年利率
+        Integer years = mortgage.getYears(); // 貸款年數
+        Integer paidPeriods = mortgage.getBackfilledPeriods() + mortgage.getPayments().size(); // 已繳期數 = 補登期數 + 後來繳納期數
+
+        return new PropertyInformation(name, city, district, age, area, downPayment, loanAmount, annualRate, years,
+                paidPeriods);
     }
 }
