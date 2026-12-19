@@ -1,15 +1,21 @@
 package com.finalproject.realestate.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import java.math.BigDecimal;
 import java.util.List;
+
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.finalproject.realestate.dto.PropertyBrief;
 import com.finalproject.realestate.dto.PropertySummary;
 
 @SpringBootTest
@@ -29,7 +35,7 @@ public class PropertyServiceTest {
             BigDecimal.ZERO, null, null, null);
 
     @Nested
-    class getAmortizationTable_取得攤還表測試 {
+    class GetAmortizationTable_取得攤還表測試 {
         @Test
         void 台南老家透天_無房貸() {
             List<AmortizationRow> table = propertyService.getAmortizationTable(houseWithoutLoan);
@@ -44,7 +50,7 @@ public class PropertyServiceTest {
     }
 
     @Nested
-    class getMortgageStatus_取得房貸狀態 {
+    class GetMortgageStatus_取得房貸狀態 {
         @Test
         void 台南老家透天_無房貸() {
             MortgageStatus status = propertyService.getMortgageStatus(houseWithoutLoan);
@@ -61,7 +67,7 @@ public class PropertyServiceTest {
     }
 
     @Nested
-    class getSummary_取得房產總覽測試 {
+    class GetSummary_取得房產總覽測試 {
         @Test
         void 使用者userId_1的所有房產總覽() {
             PropertySummary summary = propertyService.getSummary();
@@ -71,6 +77,54 @@ public class PropertyServiceTest {
             assertThat(summary.remainingPrincipal()).isEqualByComparingTo("12617522"); // 總房貸餘額
             assertThat(summary.equity()).isEqualByComparingTo("17882478"); // 總淨值
             assertThat(summary.ltvPercent()).isEqualByComparingTo("41.4"); // 貸款成數
+        }
+    }
+
+    @Nested
+    class GetPropertyBriefs_取得使用者房產一覽測試 {
+
+        // 索引id找到該筆房產(變成資料流 -> 過濾條件id -> 找到首個 -> 沒有就拋例外)
+        private PropertyBrief findById(List<PropertyBrief> briefs, long id) {
+            PropertyBrief brief = briefs.stream().filter(b -> b.id() == id).findFirst().orElseThrow();
+            return brief;
+        }
+
+        @Test
+        void 測試筆數() {
+            List<PropertyBrief> briefs = propertyService.getPropertyBriefs();
+            assertEquals(3, briefs.size());
+        }
+
+        @Test
+        void 以id取得正確的房產資訊_板橋() {
+            List<PropertyBrief> briefs = propertyService.getPropertyBriefs();
+            PropertyBrief banqiao = findById(briefs, 1L);
+
+            assertEquals(1L, banqiao.id());
+            assertEquals("板橋溫馨三房", banqiao.name());
+            assertEquals("新北市", banqiao.city());
+            assertEquals("板橋區", banqiao.district());
+            assertThat(banqiao.totalPrice()).isEqualByComparingTo("12000000");
+            assertTrue(banqiao.hasMortgage());
+            assertThat(banqiao.remainingPrincipal()).isEqualByComparingTo("8299953");
+            assertThat(banqiao.paidPrincipalPercent()).isEqualByComparingTo("13.5");
+            assertThat(banqiao.equity()).isEqualByComparingTo("3700047");
+        }
+
+        @Test
+        void 以id取得正確的房產資訊_台南() {
+            List<PropertyBrief> briefs = propertyService.getPropertyBriefs();
+            PropertyBrief tainan = findById(briefs, 3L);
+
+            assertEquals(3L, tainan.id());
+            assertEquals("台南老家透天", tainan.name());
+            assertEquals("台南市", tainan.city());
+            assertEquals("東區", tainan.district());
+            assertThat(tainan.totalPrice()).isEqualByComparingTo("8500000");
+            assertFalse(tainan.hasMortgage());
+            assertThat(tainan.remainingPrincipal()).isEqualByComparingTo("0");
+            assertNull(tainan.paidPrincipalPercent());
+            assertThat(tainan.equity()).isEqualByComparingTo("8500000");
         }
     }
 }
