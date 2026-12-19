@@ -1,9 +1,12 @@
 package com.finalproject.realestate.controller;
 
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.GetMapping;
 
+import com.finalproject.realestate.dto.PropertyBrief;
 import com.finalproject.realestate.dto.PropertySummary;
 import com.finalproject.realestate.service.PropertyService;
 
@@ -28,6 +31,16 @@ public class PropertyController {
      */
     public PropertyController(PropertyService propertyService) {
         this.propertyService = propertyService;
+    }
+
+    /**
+     * {@code GET /api/properties}：目前使用者的房產列表，給總覽頁下方的表格。
+     * 
+     * @return 房產列表；沒有房產時回傳空陣列 {@code []}
+     */
+    @GetMapping
+    public List<PropertyBrief> getBriefs() {
+        return propertyService.getPropertyBriefs();
     }
 
     /**
