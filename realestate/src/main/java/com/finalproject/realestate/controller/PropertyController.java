@@ -39,7 +39,7 @@ public class PropertyController {
      * @return 房產列表；沒有房產時回傳空陣列 {@code []}
      */
     @GetMapping
-    public List<PropertyBrief> getBriefs() {
+    public List<PropertyBrief> getPropertyBriefs() {
         return propertyService.getPropertyBriefs();
     }
 
