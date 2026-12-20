@@ -1,0 +1,12 @@
+/* 模組 C 分類色：本金、未繳本金、利息 */
+:root {
+  --c-prin: #2b5f9e;
+  --c-prin-rest: #c9d6e8;
+  --c-int: #b8863b;
+}
+
+[data-bs-theme="dark"] {
+  --c-prin: #6e9fd6;
+  --c-prin-rest: #2a3f5c;
+  --c-int: #d4a65a;
+}
