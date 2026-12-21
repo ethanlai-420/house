@@ -33,3 +33,35 @@ function addCell(tr, text, className = "") {
   // 5. 回傳 td
   return td;
 }
+
+/**
+ * 建立模組 C 的進度條（軌道＋已完成的部分），顏色用 --c-prin-rest（未完成）、--c-prin（已完成）。
+ *
+ * 只負責進度條本身；旁邊的文字（例如 "13.5%"）由各頁面自己排版。
+ * 樣式定義在 realestate.css 的 .re-progress。
+ *
+ * 例：
+ *   createProgressBar(13.5, "re-progress-mini");  // 列表的迷你進度條（96×4px）
+ *   createProgressBar(13.5);                       // 明細頁，尺寸由外層決定
+ *
+ * @param {number} percent 已完成的百分比**數值**，例如 13.5（不要傳 formatPercent 的結果）；
+ *   不能是 null，沒有房貸時呼叫端要先判斷，不要建立進度條
+ * @param {string} [className=""] 額外的 CSS class，用來調整尺寸，例如 "re-progress-mini"
+ * @returns {HTMLDivElement} 軌道元素（.progress），裡面已包含 .progress-bar
+ */
+function createProgressBar(percent, className = "") {
+  // 建立軌道 div：class 是 "progress re-progress" 再加上 className
+  const reProgressDiv = document.createElement("div");
+  reProgressDiv.className = `progress re-progress ${className}`;
+
+  // 建立 progress-bar，設定寬度
+  const progressBarDiv = document.createElement("div");
+  progressBarDiv.className = "progress-bar";
+  progressBarDiv.style.width = `${percent}%`;
+
+  // 把 progress-bar 放進軌道
+  reProgressDiv.append(progressBarDiv);
+
+  // 回傳軌道
+  return reProgressDiv;
+}

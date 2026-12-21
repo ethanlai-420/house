@@ -57,9 +57,31 @@ async function loadPropertyBriefs() {
     const equityTd = addCell(tr, formatFull(brief.equity), "text-end");
 
     // 放入td：房貸還款進度
-    const paidPrincipalPercentTd = brief.hasMortgage
-      ? addCell(tr, formatPercent(brief.paidPrincipalPercent), "text-end")
-      : addCell(tr, "—", "text-end text-secondary");
+    const progressTd = addCell(tr, "", "text-end");
+
+    if (brief.hasMortgage) {
+      // 建立進度條+進度%的容器
+      const progressBox = document.createElement("div");
+      progressBox.className =
+        "d-flex align-items-center justify-content-end gap-2";
+
+      progressTd.append(progressBox);
+
+      // 建立進度條（已包括軌道與實質進度條）
+      const progressBar = createProgressBar(
+        brief.paidPrincipalPercent,
+        "re-progress-mini",
+      );
+
+      const progressText = document.createElement("span");
+      progressText.textContent = formatPercent(brief.paidPrincipalPercent);
+
+      progressBox.append(progressBar);
+      progressBox.append(progressText);
+    } else {
+      progressTd.textContent = "—";
+      progressTd.className = "text-end text-secondary";
+    }
 
     // 放入td：進入個別房產明細頁面
     const learnMoreTd = addCell(tr, "›", "text-end text-secondary");

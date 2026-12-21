@@ -10,3 +10,17 @@
   --c-prin-rest: #2a3f5c;
   --c-int: #d4a65a;
 }
+
+/* 模組 C 進度條：顏色（列表、明細共用） */
+.re-progress {
+  background-color: var(--c-prin-rest);
+}
+.re-progress .progress-bar {
+  background-color: var(--c-prin);
+}
+
+/* 列表用的迷你尺寸 */
+.re-progress-mini {
+  width: 96px;
+  height: 4px;
+}
