@@ -40,52 +40,29 @@ async function loadPropertyBriefs() {
     const tr = document.createElement("tr"); // 建立一個row
 
     // 放入td：名稱
-    const nameTd = document.createElement("td");
-    nameTd.textContent = brief.name;
-    tr.append(nameTd);
+    const nameTd = addCell(tr, brief.name);
 
     // 放入td：地區
-    const regionTd = document.createElement("td");
-    regionTd.textContent = brief.city + brief.district;
-    tr.append(regionTd);
+    const regionTd = addCell(tr, brief.city + brief.district);
 
     // 放入td：總價
-    const totalPriceTd = document.createElement("td");
-    totalPriceTd.className = "text-end";
-    totalPriceTd.textContent = formatFull(brief.totalPrice);
-    tr.append(totalPriceTd);
+    const totalPriceTd = addCell(tr, formatFull(brief.totalPrice), "text-end");
 
     // 放入td：房貸餘額
-    const remainingPrincipalTd = document.createElement("td");
-    remainingPrincipalTd.className = brief.hasMortgage
-      ? "text-end"
-      : "text-end text-secondary";
-    remainingPrincipalTd.textContent = brief.hasMortgage
-      ? formatFull(brief.remainingPrincipal)
-      : "—";
-    tr.append(remainingPrincipalTd);
+    const remainingPrincipalTd = brief.hasMortgage
+      ? addCell(tr, formatFull(brief.remainingPrincipal), "text-end")
+      : addCell(tr, "—", "text-end text-secondary");
 
     // 放入td：淨值
-    const equityTd = document.createElement("td");
-    equityTd.className = "text-end";
-    equityTd.textContent = formatFull(brief.equity);
-    tr.append(equityTd);
+    const equityTd = addCell(tr, formatFull(brief.equity), "text-end");
 
     // 放入td：房貸還款進度
-    const paidPrincipalPercentTd = document.createElement("td");
-    paidPrincipalPercentTd.className = brief.hasMortgage
-      ? "text-end"
-      : "text-end text-secondary";
-    paidPrincipalPercentTd.textContent = brief.hasMortgage
-      ? formatPercent(brief.paidPrincipalPercent)
-      : "—";
-    tr.append(paidPrincipalPercentTd);
+    const paidPrincipalPercentTd = brief.hasMortgage
+      ? addCell(tr, formatPercent(brief.paidPrincipalPercent), "text-end")
+      : addCell(tr, "—", "text-end text-secondary");
 
     // 放入td：進入個別房產明細頁面
-    const learnMoreTd = document.createElement("td");
-    learnMoreTd.className = "text-end text-secondary";
-    learnMoreTd.textContent = "›";
-    tr.append(learnMoreTd);
+    const learnMoreTd = addCell(tr, "›", "text-end text-secondary");
 
     // 一個row完成後，再放入tbody
     tbody.append(tr);
