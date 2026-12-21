@@ -57,8 +57,12 @@ async function loadPropertyBriefs() {
 
     // 放入td：房貸餘額
     const remainingPrincipalTd = document.createElement("td");
-    remainingPrincipalTd.className = "text-end";
-    remainingPrincipalTd.textContent = formatFull(brief.remainingPrincipal);
+    remainingPrincipalTd.className = brief.hasMortgage
+      ? "text-end"
+      : "text-end text-secondary";
+    remainingPrincipalTd.textContent = brief.hasMortgage
+      ? formatFull(brief.remainingPrincipal)
+      : "—";
     tr.append(remainingPrincipalTd);
 
     // 放入td：淨值
@@ -69,10 +73,12 @@ async function loadPropertyBriefs() {
 
     // 放入td：房貸還款進度
     const paidPrincipalPercentTd = document.createElement("td");
-    paidPrincipalPercentTd.className = "text-end";
-    paidPrincipalPercentTd.textContent = formatPercent(
-      brief.paidPrincipalPercent,
-    );
+    paidPrincipalPercentTd.className = brief.hasMortgage
+      ? "text-end"
+      : "text-end text-secondary";
+    paidPrincipalPercentTd.textContent = brief.hasMortgage
+      ? formatPercent(brief.paidPrincipalPercent)
+      : "—";
     tr.append(paidPrincipalPercentTd);
 
     // 放入td：進入個別房產明細頁面
