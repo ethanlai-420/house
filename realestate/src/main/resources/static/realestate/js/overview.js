@@ -86,20 +86,5 @@ async function loadPropertyBriefs() {
   }
 }
 
-function formatWan(value) {
-  const amountInWan = Math.round(value / 10000).toLocaleString("zh-TW");
-  return `NT$ ${amountInWan}萬`;
-}
-
-function formatFull(value) {
-  const amountInFormat = value.toLocaleString("zh-TW");
-  return `NT$ ${amountInFormat}`;
-}
-
-function formatPercent(value) {
-  const percentInFormat = value != null ? `${value.toFixed(1)}%` : "—";
-  return percentInFormat;
-}
-
 loadSummary();
 loadPropertyBriefs();
