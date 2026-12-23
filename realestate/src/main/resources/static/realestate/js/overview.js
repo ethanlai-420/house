@@ -31,6 +31,15 @@ async function loadPropertyBriefs() {
   const response = await fetch("/api/properties");
   const briefs = await response.json();
 
+  renderShareChart(briefs);
+  renderPropertyBriefList(briefs);
+}
+
+function renderShareChart(briefs) {
+  console.log("renderShareChart", briefs);
+}
+
+function renderPropertyBriefList(briefs) {
   // TODO 找到 tbody（id="propertyList"），先清空子節點（底下的表格row）
   const tbody = document.getElementById("propertyList");
   tbody.replaceChildren();
