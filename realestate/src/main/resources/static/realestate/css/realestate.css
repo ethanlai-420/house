@@ -25,6 +25,7 @@
   height: 4px;
 }
 
+/* 總覽頁：房產占比圖（上方長條 16px＋下方圖例） */
 #shareChart {
-  height: 16px;
+  height: 65px;
 }

@@ -48,23 +48,40 @@ function renderShareChart(briefs) {
   );
   console.log(sumOfTotalPrice);
 
-  // 3. 準備 series：每間一個
-  const series = sortedBriefs.map((brief) => ({
+  // 3. 計算每一間房產的佔比
+  const shares = sortedBriefs.map((brief) => ({
     name: brief.name,
+    shareOfEach: (brief.totalPrice / sumOfTotalPrice) * 100,
+  }));
+
+  // 4. 準備 series：每間一個
+  const series = shares.map((share) => ({
+    name: share.name,
     type: "bar",
     stack: "total",
-    data: [(brief.totalPrice / sumOfTotalPrice) * 100],
+    data: [share.shareOfEach],
     barWidth: 8,
     emphasis: { focus: "series" },
   }));
 
-  // 4. 建立圖表、設定 option
+  // 5. 建立圖表、設定 option
   const chart = echarts.init(document.getElementById("shareChart"));
+  const colors = [cssVar("--c-prin"), CAT[1], CAT[2], CAT[3], CAT[4]];
 
   const option = {
-    grid: { left: 0, right: 0, top: 0, bottom: 0 },
+    color: colors,
+    grid: { left: 0, right: 0, top: 0, height: 16 },
     xAxis: { type: "value", max: 100, show: false },
     yAxis: { type: "category", data: [""], show: false },
+    legend: {
+      bottom: 0,
+      left: 0,
+      icon: "circle",
+      formatter: (name) => {
+        const share = shares.find((s) => s.name === name);
+        return `${share.name}｜${formatPercent(share.shareOfEach)}`;
+      },
+    },
     series: series,
   };
 
