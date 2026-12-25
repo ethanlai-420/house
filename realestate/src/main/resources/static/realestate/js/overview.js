@@ -30,13 +30,45 @@ async function loadSummary() {
 async function loadPropertyBriefs() {
   const response = await fetch("/api/properties");
   const briefs = await response.json();
+  console.log(briefs);
 
   renderShareChart(briefs);
   renderPropertyBriefList(briefs);
 }
 
 function renderShareChart(briefs) {
-  console.log("renderShareChart", briefs);
+  // 1. 依總價由大到小排序（先複製一份，不要改到 briefs 的順序)
+  const sortedBriefs = [...briefs].sort((a, b) => b.totalPrice - a.totalPrice);
+  console.log(sortedBriefs);
+
+  // 2. 算出全部的總價
+  const sumOfTotalPrice = sortedBriefs.reduce(
+    (sum, brief) => sum + brief.totalPrice,
+    0,
+  );
+  console.log(sumOfTotalPrice);
+
+  // 3. 準備 series：每間一個
+  const series = sortedBriefs.map((brief) => ({
+    name: brief.name,
+    type: "bar",
+    stack: "total",
+    data: [(brief.totalPrice / sumOfTotalPrice) * 100],
+    barWidth: 8,
+    emphasis: { focus: "series" },
+  }));
+
+  // 4. 建立圖表、設定 option
+  const chart = echarts.init(document.getElementById("shareChart"));
+
+  const option = {
+    grid: { left: 0, right: 0, top: 0, bottom: 0 },
+    xAxis: { type: "value", max: 100, show: false },
+    yAxis: { type: "category", data: [""], show: false },
+    series: series,
+  };
+
+  chart.setOption(option);
 }
 
 function renderPropertyBriefList(briefs) {
