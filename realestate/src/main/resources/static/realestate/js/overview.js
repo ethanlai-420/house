@@ -51,6 +51,7 @@ function renderShareChart(briefs) {
   // 3. 計算每一間房產的佔比
   const shares = sortedBriefs.map((brief) => ({
     name: brief.name,
+    totalPrice: brief.totalPrice,
     shareOfEach: (brief.totalPrice / sumOfTotalPrice) * 100,
   }));
 
@@ -70,6 +71,15 @@ function renderShareChart(briefs) {
 
   const option = {
     color: colors,
+    tooltip: {
+      trigger: "item",
+      formatter: (params) => {
+        const share = shares.find((s) => s.name === params.seriesName);
+
+        // 回傳 圓點＋名稱、換行、金額｜百分比
+        return `${params.marker}${share.name}<br>${formatFull(share.totalPrice)}｜${formatPercent(share.shareOfEach)}`;
+      },
+    },
     grid: { left: 0, right: 0, top: 0, height: 16 },
     xAxis: { type: "value", max: 100, show: false },
     yAxis: { type: "category", data: [""], show: false },
