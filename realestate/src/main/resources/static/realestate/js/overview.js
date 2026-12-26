@@ -1,15 +1,11 @@
 async function loadSummary() {
-  // TODO 1：用 fetch 請求 /api/properties/summary，用 await 等回應
+  // 用 fetch 請求 /api/properties/summary，用 await 等回應
   const response = await fetch("/api/properties/summary");
-  console.log(response);
 
-  // TODO 2：用 await 把回應轉成 JSON
+  // 用 await 把回應轉成 JSON
   const summary = await response.json();
 
-  // TODO 3：用 console.log 印出結果
-  console.log(summary);
-
-  // TODO 4：把 data 裡的 totalPrice、count、remainingPrincipal、ltvPercent、equity 填入對應的 HTML 元素
+  // 把 summary 裡的 totalPrice、count、remainingPrincipal、ltvPercent、equity 填入對應的 HTML 元素
   const totalPrice = formatWan(summary.totalPrice);
   document.getElementById("totalPrice").textContent = totalPrice;
 
@@ -30,7 +26,6 @@ async function loadSummary() {
 async function loadPropertyBriefs() {
   const response = await fetch("/api/properties");
   const briefs = await response.json();
-  console.log(briefs);
 
   renderShareChart(briefs);
   renderPropertyBriefList(briefs);
@@ -52,14 +47,12 @@ function renderShareChart(briefs) {
 
   // 1. 依總價由大到小排序（先複製一份，不要改到 briefs 的順序)
   const sortedBriefs = [...briefs].sort((a, b) => b.totalPrice - a.totalPrice);
-  console.log(sortedBriefs);
 
   // 2. 算出全部的總價
   const sumOfTotalPrice = sortedBriefs.reduce(
     (sum, brief) => sum + brief.totalPrice,
     0,
   );
-  console.log(sumOfTotalPrice);
 
   // 3. 計算每一間房產的佔比
   const shares = sortedBriefs.map((brief) => ({
@@ -120,7 +113,7 @@ function renderShareChart(briefs) {
 }
 
 function renderPropertyBriefList(briefs) {
-  // TODO 找到 tbody（id="propertyList"），先清空子節點（底下的表格row）
+  // 找到 tbody（id="propertyList"），先清空子節點
   const tbody = document.getElementById("propertyList");
   tbody.replaceChildren();
 
@@ -142,21 +135,23 @@ function renderPropertyBriefList(briefs) {
     const tr = document.createElement("tr"); // 建立一個row
 
     // 放入td：名稱
-    const nameTd = addCell(tr, brief.name);
+    addCell(tr, brief.name);
 
     // 放入td：地區
-    const regionTd = addCell(tr, brief.city + brief.district);
+    addCell(tr, brief.city + brief.district);
 
     // 放入td：總價
-    const totalPriceTd = addCell(tr, formatFull(brief.totalPrice), "text-end");
+    addCell(tr, formatFull(brief.totalPrice), "text-end");
 
     // 放入td：房貸餘額
-    const remainingPrincipalTd = brief.hasMortgage
-      ? addCell(tr, formatFull(brief.remainingPrincipal), "text-end")
-      : addCell(tr, "—", "text-end text-secondary");
+    if (brief.hasMortgage) {
+      addCell(tr, formatFull(brief.remainingPrincipal), "text-end");
+    } else {
+      addCell(tr, "—", "text-end text-secondary");
+    }
 
     // 放入td：淨值
-    const equityTd = addCell(tr, formatFull(brief.equity), "text-end");
+    addCell(tr, formatFull(brief.equity), "text-end");
 
     // 放入td：房貸還款進度
     const progressTd = addCell(tr, "", "text-end");
