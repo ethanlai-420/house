@@ -66,6 +66,7 @@ function renderShareChart(briefs) {
     name: brief.name,
     totalPrice: brief.totalPrice,
     shareOfEach: (brief.totalPrice / sumOfTotalPrice) * 100,
+    id: brief.id,
   }));
 
   // 4. 準備 series：每間一個
@@ -79,7 +80,7 @@ function renderShareChart(briefs) {
   }));
 
   // 5. 建立圖表、設定 option
-  const chart = echarts.init(chartEl);
+  const chart = echarts.getInstanceByDom(chartEl) || echarts.init(chartEl);
   const colors = [cssVar("--c-prin"), CAT[1], CAT[2], CAT[3], CAT[4]];
 
   const option = {
@@ -109,6 +110,13 @@ function renderShareChart(briefs) {
   };
 
   chart.setOption(option);
+
+  // 點擊某一段 → 前往那一間的明細頁
+  chart.off("click");
+  chart.on("click", (params) => {
+    const share = shares[params.seriesIndex];
+    goToDetail(share.id);
+  });
 }
 
 function renderPropertyBriefList(briefs) {
@@ -178,12 +186,29 @@ function renderPropertyBriefList(briefs) {
     }
 
     // 放入td：進入個別房產明細頁面
-    const learnMoreTd = addCell(tr, "›", "text-end text-secondary");
+    addCell(tr, "›", "text-end text-secondary");
+
+    // 加上點擊事件，取得brief的房產id欄位值，帶入goToDetail，進入明細頁
+    tr.addEventListener("click", () => goToDetail(brief.id));
+
+    // 整個tr加入滑鼠停留時，游標轉換為手指（class = "cursor-pointer"）
+    tr.classList.add("cursor-pointer");
 
     // 一個row完成後，再放入tbody
     tbody.append(tr);
   }
 }
 
+function goToDetail(id) {
+  const url = `/realestate/detail.html?id=${id}`;
+  location.href = url;
+}
+
 loadSummary();
 loadPropertyBriefs();
+
+// 監聽視窗大小的改變，讓圖表重新調整，適應使用者改變視窗大小
+window.addEventListener("resize", () => {
+  const chart = echarts.getInstanceByDom(document.getElementById("shareChart"));
+  chart?.resize();
+});
