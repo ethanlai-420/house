@@ -3,9 +3,11 @@ package com.finalproject.realestate.service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.finalproject.realestate.dto.PropertyBrief;
 import com.finalproject.realestate.dto.PropertySummary;
 import com.finalproject.realestate.entity.PropertyEntity;
 import com.finalproject.realestate.entity.PropertyMortgageEntity;
@@ -17,7 +19,8 @@ import com.finalproject.realestate.util.MathTools;
  * 
  * <p>1. 取得攤還表：{@link #getAmortizationTable(PropertyInformation)}
  * <p>2. 取得房貸狀態：{@link #getMortgageStatus(PropertyInformation)}
- * <p>3. 計算房產總覽：{@link #getSummary()}
+ * <p>3. 計算房產總覽，供總覽頁上方KPI使用：{@link #getSummary()}
+ * <p>4. 取得目前使用者的房產列表，供總覽頁下方的表格使用：{@link #getPropertyBriefs()}
  */
 @Service
 public class PropertyService {
@@ -114,6 +117,70 @@ public class PropertyService {
 
         // return new PropertySummary(…);
         return new PropertySummary(count, totalPrice, remainingPrincipal, equity, ltvPercent);
+    }
+
+    /**
+     * 取得目前使用者的房產列表，供總覽頁下方的表格使用。
+     *
+     * <p>流程與 {@link #getSummary()} 相同，但不加總，每間房產各組成一筆：
+     * <p>{@link PropertyRepository#findByUserId(Long)} 讀取房產 →
+     * {@link #toInformation(PropertyEntity, LocalDate)} 轉成計算用資料 →
+     * 有房貸時以 {@link #getMortgageStatus(PropertyInformation)} 取得房貸狀態 →
+     * 組成 {@link PropertyBrief}。
+     *
+     * <p>沒有房貸的房產：
+     * <ul>
+     * <li>{@link PropertyBrief#remainingPrincipal()} 為 0</li>
+     * <li>{@link PropertyBrief#paidPrincipalPercent()} 為 {@code null}</li>
+     * <li>{@link PropertyBrief#equity()} 等於總價</li>
+     * </ul>
+     * 畫面上的「—」由前端依 {@link PropertyBrief#hasMortgage()} 決定。
+     *
+     * @return 房產列表；沒有房產時回傳空清單
+     */
+    @Transactional(readOnly = true)
+    public List<PropertyBrief> getPropertyBriefs() {
+
+        // 宣告空briefs清單
+        List<PropertyBrief> briefs = new ArrayList<>();
+
+        // 今天（台灣時間）
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Taipei"));
+
+        // 取得使用者userId的房產清單propertyEntities
+        List<PropertyEntity> propertyEntities = propertyRepository.findByUserId(currentUserId());
+
+        // 依照PropertyBrief項目，依序取得並且填入
+        for (PropertyEntity entity : propertyEntities) {
+
+            // 將這筆房產轉成計算用的 PropertyInformation
+            PropertyInformation information = toInformation(entity, today);
+
+            long id = entity.getId();
+            String name = information.name();
+            String city = information.city();
+            String district = information.district();
+            BigDecimal totalPrice = information.totalPrice();
+            boolean hasMortgage = information.hasMortgage();
+            BigDecimal remainingPrincipal, paidPrincipalPercent;
+
+            if (hasMortgage) {
+                // 取得房貸狀態
+                MortgageStatus status = getMortgageStatus(information);
+
+                remainingPrincipal = status.remainingPrincipal();
+                paidPrincipalPercent = status.paidPrincipalPercent();
+            } else {
+                remainingPrincipal = BigDecimal.ZERO;
+                paidPrincipalPercent = null;
+            }
+
+            BigDecimal equity = totalPrice.subtract(remainingPrincipal);
+
+            briefs.add(new PropertyBrief(id, name, city, district, totalPrice, hasMortgage, remainingPrincipal, equity,
+                    paidPrincipalPercent));
+        }
+        return briefs;
     }
 
     /**

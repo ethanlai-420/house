@@ -1,0 +1,31 @@
+/* 模組 C 分類色：本金、未繳本金、利息 */
+:root {
+  --c-prin: #2b5f9e;
+  --c-prin-rest: #c9d6e8;
+  --c-int: #b8863b;
+}
+
+[data-bs-theme="dark"] {
+  --c-prin: #6e9fd6;
+  --c-prin-rest: #2a3f5c;
+  --c-int: #d4a65a;
+}
+
+/* 模組 C 進度條：顏色（列表、明細共用） */
+.re-progress {
+  background-color: var(--c-prin-rest);
+}
+.re-progress .progress-bar {
+  background-color: var(--c-prin);
+}
+
+/* 列表用的迷你尺寸 */
+.re-progress-mini {
+  width: 96px;
+  height: 4px;
+}
+
+/* 總覽頁：房產占比圖（上方長條 16px＋下方圖例） */
+#shareChart {
+  height: 65px;
+}

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>房地產總覽</title>
+    <link rel="stylesheet" href="/vendor/tabler/tabler.min.css" />
+    <link rel="stylesheet" href="/realestate/css/realestate.css" />
+  </head>
+  <body>
+    <div class="page">
+      <div class="page-wrapper">
+        <div class="page-header">
+          <div class="container-xl">
+            <div class="row align-items-center">
+              <div class="col">
+                <h1 class="page-title">房地產總覽</h1>
+              </div>
+              <div class="col-auto">
+                <button class="btn btn-primary" type="button">新增房產</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <main class="page-body">
+          <div class="container-xl">
+            <div class="row row-cards row-deck">
+              <div class="col-sm-6 col-lg-4">
+                <div class="card">
+                  <div class="card-body">
+                    <div class="subheader">房產總金額</div>
+                    <div class="h1" id="totalPrice">—</div>
+                    <div class="text-secondary" id="count">—</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-sm-6 col-lg-4">
+                <div class="card">
+                  <div class="card-body">
+                    <div class="subheader">總房貸餘額</div>
+                    <div class="h1" id="remainingPrincipal">—</div>
+                    <div class="text-secondary" id="ltvPercent">—</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-sm-6 col-lg-4">
+                <div class="card">
+                  <div class="card-body">
+                    <div class="subheader">總淨值</div>
+                    <div class="h1" id="equity">—</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row row-cards mt-3">
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-header">
+                    <h3 class="card-title">房產佔比</h3>
+                    <div class="card-actions">
+                      <span class="text-secondary">以總價</span>
+                    </div>
+                  </div>
+
+                  <div class="card-body">
+                    <div id="shareChart"></div>
+                    <div
+                      id="shareEmpty"
+                      class="text-secondary text-center py-3 d-none"
+                    >
+                      尚無房產，點右上角新增
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row row-cards mt-3">
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-header">
+                    <h3 class="card-title">房產列表</h3>
+                  </div>
+
+                  <div class="table-responsive">
+                    <table class="table card-table table-vcenter table-hover">
+                      <thead>
+                        <tr>
+                          <th>名稱</th>
+                          <th>地區</th>
+                          <th class="text-end">總價</th>
+                          <th class="text-end">房貸餘額</th>
+                          <th class="text-end">淨值</th>
+                          <th class="text-end">房貸還款進度</th>
+                          <th></th>
+                        </tr>
+                      </thead>
+
+                      <tbody id="propertyList"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script src="/vendor/tabler/tabler.min.js"></script>
+    <script src="/vendor/echarts/echarts.min.js"></script>
+    <script src="/realestate/js/util/chart.js"></script>
+    <script src="/realestate/js/util/dom.js"></script>
+    <script src="/realestate/js/util/format.js"></script>
+    <script src="/realestate/js/overview.js"></script>
+  </body>
+</html>
