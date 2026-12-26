@@ -1,3 +1,18 @@
+/**
+ * @file 房屋總覽頁（realestate/index.html）。
+ *
+ * 載入時呼叫兩支 API：
+ * - `GET /api/properties/summary` → 上方 KPI 卡片
+ * - `GET /api/properties` → 房產占比圖、房產列表（同一份資料，只讀一次）
+ *
+ * 需要先載入：ECharts、util/chart.js、util/dom.js、util/format.js。
+ */
+
+/**
+ * 讀取房屋總覽，填入上方 3 張 KPI 卡片。
+ *
+ * 沒有房產時，後端回傳金額 0、`ltvPercent` 為 `null`，貸款成數顯示「—」。
+ */
 async function loadSummary() {
   // 用 fetch 請求 /api/properties/summary，用 await 等回應
   const response = await fetch("/api/properties/summary");
@@ -23,6 +38,12 @@ async function loadSummary() {
   document.getElementById("equity").textContent = equity;
 }
 
+/**
+ * 讀取目前使用者的房產列表，交給占比圖和列表畫出來。
+ *
+ * 兩個畫面用同一份資料，只呼叫一次 API。
+ * 之後新增房產（步驟 6）後，重新呼叫這個函式就能更新畫面。
+ */
 async function loadPropertyBriefs() {
   const response = await fetch("/api/properties");
   const briefs = await response.json();
@@ -31,6 +52,20 @@ async function loadPropertyBriefs() {
   renderPropertyBriefList(briefs);
 }
 
+/**
+ * 畫出房產占比圖（ECharts 堆疊長條）。
+ *
+ * - 依總價由大到小排序（複製一份，不改變 `briefs` 原本的順序）
+ * - 占比 ＝ 這間的總價 ÷ 全部總價 × 100，前端計算
+ * - 顏色：第一段 `--c-prin`，其餘依 UI 規範 `CAT`；每次畫圖時重新讀取，深色模式才會正確
+ * - 圖例：名稱｜百分比；tooltip：名稱、金額｜百分比
+ * - 點擊某一段 → 前往那一間的明細頁
+ *
+ * 沒有房產時，隱藏圖表、顯示「尚無房產，點右上角新增」。
+ * 重複呼叫時沿用同一張圖表，點擊事件也不會重複。
+ *
+ * @param {Array<object>} briefs `GET /api/properties` 回傳的房產列表
+ */
 function renderShareChart(briefs) {
   const chartEl = document.getElementById("shareChart");
   const emptyEl = document.getElementById("shareEmpty");
@@ -112,6 +147,17 @@ function renderShareChart(briefs) {
   });
 }
 
+/**
+ * 畫出房產列表，每間房產一列。
+ *
+ * - 沒有房貸：房貸餘額、還款進度顯示灰色「—」（依 `hasMortgage` 判斷）
+ * - 有房貸：還款進度顯示迷你進度條＋百分比
+ * - 點整列 → 前往那一間的明細頁
+ *
+ * 沒有房產時，顯示一列橫跨 7 欄的「尚無房產，點右上角新增」。
+ *
+ * @param {Array<object>} briefs `GET /api/properties` 回傳的房產列表，維持 API 的順序
+ */
 function renderPropertyBriefList(briefs) {
   // 找到 tbody（id="propertyList"），先清空子節點
   const tbody = document.getElementById("propertyList");
@@ -194,6 +240,14 @@ function renderPropertyBriefList(briefs) {
   }
 }
 
+/**
+ * 前往某一間房產的明細頁（`/realestate/detail.html?id=房產id`）。
+ *
+ * 網址格式只定義在這裡，列表和占比圖都呼叫它。
+ * 明細頁在步驟 7 完成，之前會是 404。
+ *
+ * @param {number} id 房產 id
+ */
 function goToDetail(id) {
   const url = `/realestate/detail.html?id=${id}`;
   location.href = url;
