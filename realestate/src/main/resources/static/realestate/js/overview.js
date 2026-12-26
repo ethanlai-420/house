@@ -37,6 +37,19 @@ async function loadPropertyBriefs() {
 }
 
 function renderShareChart(briefs) {
+  const chartEl = document.getElementById("shareChart");
+  const emptyEl = document.getElementById("shareEmpty");
+
+  if (briefs.length === 0) {
+    chartEl.classList.add("d-none"); // 隱藏圖表
+    emptyEl.classList.remove("d-none"); // 顯示提示
+    return; // 提早結束，後面的排序、畫圖不用執行
+  }
+
+  // 顯示圖表、隱藏提示（之後新增房產、重新載入時，要恢復成有圖的狀態）
+  chartEl.classList.remove("d-none");
+  emptyEl.classList.add("d-none");
+
   // 1. 依總價由大到小排序（先複製一份，不要改到 briefs 的順序)
   const sortedBriefs = [...briefs].sort((a, b) => b.totalPrice - a.totalPrice);
   console.log(sortedBriefs);
@@ -66,7 +79,7 @@ function renderShareChart(briefs) {
   }));
 
   // 5. 建立圖表、設定 option
-  const chart = echarts.init(document.getElementById("shareChart"));
+  const chart = echarts.init(chartEl);
   const colors = [cssVar("--c-prin"), CAT[1], CAT[2], CAT[3], CAT[4]];
 
   const option = {
@@ -103,7 +116,20 @@ function renderPropertyBriefList(briefs) {
   const tbody = document.getElementById("propertyList");
   tbody.replaceChildren();
 
-  //  迴圈：建立 tr → 建立 7 個 td 並填入資料 → 把 tr 加進 tbody
+  // 無房產：建立row -> 顯示提示(跨欄置中) -> 加入tbody -> return後結束function
+  if (briefs.length === 0) {
+    const tr = document.createElement("tr"); // 建立一個row
+    const td = addCell(
+      tr,
+      "尚無房產，點右上角新增",
+      "text-secondary text-center py-3",
+    );
+    td.colSpan = 7; // 橫跨 7 欄
+    tbody.append(tr);
+    return; // 提早結束，後面程序不用執行
+  }
+
+  //  有房產：迴圈（建立 tr → 建立 7 個 td 並填入資料 → 把 tr 加進 tbody）
   for (const brief of briefs) {
     const tr = document.createElement("tr"); // 建立一個row
 
