@@ -23,6 +23,7 @@ public record PropertyDetail(
         Price price,
         Mortgage mortgage) {
 
+    /** 價格資訊；沒有房貸時貸款金額是 0，利率、年限、開始日期是 {@code null}。 */
     public record Price(
             BigDecimal downPayment,
             BigDecimal loanAmount,
@@ -31,6 +32,7 @@ public record PropertyDetail(
             LocalDate startDate) {
     }
 
+    /** 房貸摘要；已還清時 {@code next} 是 {@code null}。 */
     public record Mortgage(
             BigDecimal monthlyPayment,
             int paidPeriods,
@@ -46,6 +48,7 @@ public record PropertyDetail(
             Next next) {
     }
 
+    /** 下一期應繳。 */
     public record Next(
             int period,
             BigDecimal payment,
