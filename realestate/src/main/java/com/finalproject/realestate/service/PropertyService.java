@@ -25,6 +25,7 @@ import com.finalproject.realestate.util.MathTools;
  * <p>2. 取得房貸狀態：{@link #getMortgageStatus(PropertyInformation)}
  * <p>3. 計算房產總覽，供總覽頁上方KPI使用：{@link #getSummary()}
  * <p>4. 取得目前使用者的房產列表，供總覽頁下方的表格使用：{@link #getPropertyBriefs()}
+ * <p>5. 取得某一間房產的明細，供各別房產頁使用：{@link #getPropertyDetail(long)}
  */
 @Service
 public class PropertyService {
@@ -187,6 +188,20 @@ public class PropertyService {
         return briefs;
     }
 
+    /**
+     * 取得目前使用者某一間房產的明細，供各別房產頁使用。
+     *
+     * <p>沒有房貸的房產：
+     * <ul>
+     * <li>{@link PropertyDetail#remainingPrincipal()} 為 0，{@link PropertyDetail#equity()} 等於總價</li>
+     * <li>{@link PropertyDetail#ltvPercent()}、{@link PropertyDetail#mortgage()} 為 {@code null}</li>
+     * <li>{@link PropertyDetail#price()} 的貸款金額為 0，年利率、年數、開始日期為 {@code null}</li>
+     * </ul>
+     *
+     * @param id 房產 id
+     * @return 房產明細
+     * @throws PropertyNotFoundException id 不存在，或房產不屬於目前使用者
+     */
     @Transactional(readOnly = true)
     public PropertyDetail getPropertyDetail(long id) {
         // 用 findByIdAndUserId 查詢，找不到就丟 PropertyNotFoundException
@@ -234,6 +249,15 @@ public class PropertyService {
                 ltvPercent, price, mortgage);
     }
 
+    /**
+     * 將房貸狀態轉成明細 API 的房貸摘要，並補上每月應繳。
+     *
+     * <p>只用在有房貸的房產。例：板橋（k = 65）的每月應繳為 36,451，下一期為第 66 期。
+     *
+     * @param information 房產資訊，用來計算每月應繳
+     * @param status      繳完第 k 期時的房貸狀態
+     * @return 房貸摘要；已還清時 {@link PropertyDetail.Mortgage#next()} 為 {@code null}
+     */
     private PropertyDetail.Mortgage toMortgage(PropertyInformation information, MortgageStatus status) {
 
         // 每月應繳
