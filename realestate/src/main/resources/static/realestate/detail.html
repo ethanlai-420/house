@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>房產明細</title>
+    <link rel="stylesheet" href="/vendor/tabler/tabler.min.css" />
+    <link rel="stylesheet" href="/realestate/css/realestate.css" />
+  </head>
+  <body>
+    <div class="page">
+      <div class="page-wrapper">
+        <!-- 第 1 排：頁首 -->
+        <div class="page-header">
+          <div class="container-xl">
+            <ol class="breadcrumb breadcrumb-arrows breadcrumb-muted mb-1">
+              <li class="breadcrumb-item">
+                <a href="/realestate/index.html">房地產總覽</a>
+              </li>
+              <li class="breadcrumb-item active" id="breadcrumbName">—</li>
+            </ol>
+            <h1 class="page-title" id="name">—</h1>
+          </div>
+        </div>
+
+        <main class="page-body">
+          <div class="container-xl">
+            <!-- 第 2 排：KPI -->
+            <div class="row row-cards row-deck">
+              <div class="col-sm-6 col-lg-4">
+                <div class="card">
+                  <div class="card-body">
+                    <div class="subheader">總價</div>
+                    <div class="h1" id="totalPrice">—</div>
+                    <div class="text-secondary">自備款＋貸款金額</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-sm-6 col-lg-4">
+                <div class="card">
+                  <div class="card-body">
+                    <div class="subheader">房貸餘額</div>
+                    <div class="h1" id="remainingPrincipal">—</div>
+                    <div class="text-secondary" id="ltvPercent">—</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-sm-6 col-lg-4">
+                <div class="card">
+                  <div class="card-body">
+                    <div class="subheader">淨值</div>
+                    <div class="h1" id="equity">—</div>
+                    <div class="text-secondary">總價 − 房貸餘額</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 第 3 排：左右兩欄 -->
+            <div class="row row-cards mt-3">
+              <!-- 左欄 -->
+              <div class="col-lg-6 d-flex flex-column gap-3">
+                <div class="card">
+                  <div class="card-header">
+                    <h3 class="card-title">基本資訊</h3>
+                  </div>
+                  <div class="card-body">
+                    <div class="row">
+                      <div class="col-4">
+                        <div class="subheader">地點</div>
+                        <div id="location">—</div>
+                      </div>
+                      <div class="col-4">
+                        <div class="subheader">屋齡</div>
+                        <div id="age">—</div>
+                      </div>
+                      <div class="col-4">
+                        <div class="subheader">坪數</div>
+                        <div id="ping">—</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 價格資訊卡片 -->
+                <div class="card">
+                  <div class="card-header">
+                    <h3 class="card-title">價格資訊</h3>
+                  </div>
+                  <table class="table card-table">
+                    <tbody id="priceRows"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- 右欄：房貸摘要，6-3 再做 -->
+              <div class="col-lg-6"></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
