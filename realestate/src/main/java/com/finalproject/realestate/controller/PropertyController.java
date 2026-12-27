@@ -11,7 +11,6 @@ import com.finalproject.realestate.dto.PropertyBrief;
 import com.finalproject.realestate.dto.PropertyDetail;
 import com.finalproject.realestate.dto.PropertySummary;
 import com.finalproject.realestate.service.PropertyService;
-import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * 房屋房貸模組的 REST API（{@code /api/properties}）。
