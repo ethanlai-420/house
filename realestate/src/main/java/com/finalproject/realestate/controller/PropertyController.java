@@ -3,12 +3,15 @@ package com.finalproject.realestate.controller;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.finalproject.realestate.dto.PropertyBrief;
+import com.finalproject.realestate.dto.PropertyDetail;
 import com.finalproject.realestate.dto.PropertySummary;
 import com.finalproject.realestate.service.PropertyService;
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * 房屋房貸模組的 REST API（{@code /api/properties}）。
@@ -51,5 +54,10 @@ public class PropertyController {
     @GetMapping("/summary")
     public PropertySummary getSummary() {
         return propertyService.getSummary();
+    }
+
+    @GetMapping("/{id}")
+    public PropertyDetail getPropertyDetail(@PathVariable long id) {
+        return propertyService.getPropertyDetail(id);
     }
 }

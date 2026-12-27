@@ -5,12 +5,16 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import com.finalproject.realestate.dto.PropertyBrief;
+import com.finalproject.realestate.dto.PropertyDetail;
 import com.finalproject.realestate.dto.PropertySummary;
 import com.finalproject.realestate.entity.PropertyEntity;
 import com.finalproject.realestate.entity.PropertyMortgageEntity;
+import com.finalproject.realestate.exception.PropertyNotFoundException;
 import com.finalproject.realestate.repository.PropertyRepository;
 import com.finalproject.realestate.util.MathTools;
 
@@ -181,6 +185,103 @@ public class PropertyService {
                     paidPrincipalPercent));
         }
         return briefs;
+    }
+
+    @Transactional(readOnly = true)
+    public PropertyDetail getPropertyDetail(long id) {
+        // 用 findByIdAndUserId 查詢，找不到就丟 PropertyNotFoundException
+        PropertyEntity entity = propertyRepository.findByIdAndUserId(id, currentUserId())
+                .orElseThrow(() -> new PropertyNotFoundException(id));
+
+        // 取得今天（台灣時間），用 toInformation 轉成 PropertyInformation
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Taipei"));
+        PropertyInformation information = toInformation(entity, today);
+
+        // 沒有房貸時的預設值
+        BigDecimal remainingPrincipal = BigDecimal.ZERO;
+        BigDecimal ltvPercent = null;
+        LocalDate startDate = null;
+        PropertyDetail.Mortgage mortgage = null;
+
+        if (information.hasMortgage()) {
+            // 取得房貸狀態 status
+            MortgageStatus status = getMortgageStatus(information);
+
+            // 換掉 remainingPrincipal
+            remainingPrincipal = status.remainingPrincipal();
+
+            // 換掉 ltvPercent
+            ltvPercent = MathTools.percent(remainingPrincipal, information.totalPrice());
+
+            // 換掉 startDate
+            startDate = entity.getMortgage().getStartDate();
+
+            // 換掉 mortgage
+            mortgage = toMortgage(information, status);
+        }
+
+        // 計算淨值 equity
+        BigDecimal equity = information.totalPrice().subtract(remainingPrincipal);
+
+        // 建立 price
+        PropertyDetail.Price price = new PropertyDetail.Price(information.downPayment(), information.loanAmount(),
+                information.annualRate(), information.years(), startDate);
+
+        // return new PropertyDetail(...)
+        return new PropertyDetail(id, information.name(), information.age(), information.city(),
+                information.district(), information.area(), information.totalPrice(), information.hasMortgage(),
+                remainingPrincipal, equity,
+                ltvPercent, price, mortgage);
+    }
+
+    private PropertyDetail.Mortgage toMortgage(PropertyInformation information, MortgageStatus status) {
+
+        // 每月應繳
+        BigDecimal monthlyPayment = MortgageCalculator.payment(information.loanAmount(), information.annualRate(),
+                status.totalPeriods());
+
+        // 已繳期數
+        int paidPeriods = status.paidPeriods();
+
+        // 總期數
+        int totalPeriods = status.totalPeriods();
+
+        // 已還本金
+        BigDecimal paidPrincipal = status.paidPrincipal();
+
+        // 已還本金 ÷ 貸款金額（%，小數 1 位）
+        BigDecimal paidPrincipalPercent = status.paidPrincipalPercent();
+
+        // 已繳利息（第 1～k 期加總）
+        BigDecimal paidInterest = status.paidInterest();
+
+        // 總利息（第 1～n 期加總）
+        BigDecimal totalInterest = status.totalInterest();
+
+        // 總利息 ÷ 貸款金額（%，小數 1 位）
+        BigDecimal totalInterestPercent = status.totalInterestPercent();
+
+        // 已繳款（第 1～k 期應繳加總）
+        BigDecimal paidPayment = status.paidPayment();
+
+        // 總繳款（第 1～n 期應繳加總）
+        BigDecimal totalPayment = status.totalPayment();
+
+        // 已繳款 ÷ 總繳款（%，小數 1 位）
+        BigDecimal paidPaymentPercent = status.paidPaymentPercent();
+
+        // 組成下一期 next，已還清時是 null
+        AmortizationRow nextRow = status.nextRow();
+
+        PropertyDetail.Next next = nextRow != null
+                ? new PropertyDetail.Next(nextRow.period(), nextRow.payment(), nextRow.principal(),
+                        nextRow.interest())
+                : null;
+
+        // return new PropertyDetail.Mortgage(...)
+        return new PropertyDetail.Mortgage(monthlyPayment, paidPeriods, totalPeriods, paidPrincipal,
+                paidPrincipalPercent,
+                paidInterest, totalInterest, totalInterestPercent, paidPayment, totalPayment, paidPaymentPercent, next);
     }
 
     /**
