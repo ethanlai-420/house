@@ -1,9 +1,27 @@
-// 從網址讀 id：/realestate/detail.html?id=1 → "1"
+/**
+ * @file 各別房產頁：依網址的 `id` 讀取房產明細，顯示 KPI、基本資訊、價格資訊。
+ *
+ * 網址：`/realestate/detail.html?id=1`
+ */
+
 const id = new URLSearchParams(window.location.search).get("id");
 
+/**
+ * 讀取房產明細並顯示整頁；找不到房產（404）時，只顯示「找不到這間房產」。
+ *
+ * API：`GET /api/properties/{id}`
+ */
 async function loadDetail() {
   // fetch `/api/properties/${id}`，再用 response.json() 取得 detail
   const response = await fetch(`/api/properties/${id}`);
+
+  if (!response.ok) {
+    // notFound 拿掉 d-none、detailContent 加上 d-none（用 classList）
+    document.getElementById("notFound").classList.remove("d-none");
+    document.getElementById("detailContent").classList.add("d-none");
+    return; // 跳出函式，不渲染明細頁
+  }
+
   const detail = await response.json();
 
   renderKpi(detail);
@@ -11,6 +29,16 @@ async function loadDetail() {
   renderPriceRows(detail);
 }
 
+/**
+ * 顯示標題、麵包屑與三張 KPI。
+ *
+ * 房貸餘額與副標分三種情況：
+ * - 沒有房貸：`"—"`、「無房貸」
+ * - 已還清：`"NT$ 0"`、「已還清」
+ * - 還在繳：房貸餘額、貸款成數
+ *
+ * @param {object} detail 房產明細（`GET /api/properties/{id}` 的回傳）
+ */
 function renderKpi(detail) {
   // 標題：房產名稱
   document.getElementById("name").textContent = detail.name;
@@ -23,19 +51,30 @@ function renderKpi(detail) {
     detail.totalPrice,
   );
 
-  // 房貸餘額
-  document.getElementById("remainingPrincipal").textContent = formatFull(
-    detail.remainingPrincipal,
-  );
+  // 房貸餘額&貸款成數：分為無房貸、已還清、仍在繳
+  const balance = document.getElementById("remainingPrincipal");
+  const ltv = document.getElementById("ltvPercent");
 
-  // 貸款成數
-  document.getElementById("ltvPercent").textContent =
-    `貸款成數：${formatPercent(detail.ltvPercent)}`;
+  if (!detail.hasMortgage) {
+    balance.textContent = "—";
+    ltv.textContent = "無房貸";
+  } else if (detail.mortgage.next === null) {
+    balance.textContent = formatFull(detail.remainingPrincipal);
+    ltv.textContent = "已還清";
+  } else {
+    balance.textContent = formatFull(detail.remainingPrincipal);
+    ltv.textContent = `貸款成數：${formatPercent(detail.ltvPercent)}`;
+  }
 
   // 淨值
   document.getElementById("equity").textContent = formatFull(detail.equity);
 }
 
+/**
+ * 顯示基本資訊：地點、屋齡、坪數。
+ *
+ * @param {object} detail 房產明細
+ */
 function renderBasicInfo(detail) {
   // 地點
   document.getElementById("location").textContent =
@@ -48,6 +87,16 @@ function renderBasicInfo(detail) {
   document.getElementById("ping").textContent = `${detail.ping} 坪`;
 }
 
+/**
+ * 在價格資訊表格加一列：左邊標題、右邊數值。
+ *
+ * @example
+ * addPriceRow(tbody, "房貸年利率", "2.2%");
+ *
+ * @param {HTMLTableSectionElement} tbody 要放入的表格
+ * @param {string} label 標題
+ * @param {string} value 已經格式化的文字
+ */
 function addPriceRow(tbody, label, value) {
   // 建立 tr
   const tr = document.createElement("tr");
@@ -60,6 +109,13 @@ function addPriceRow(tbody, label, value) {
   tbody.append(tr);
 }
 
+/**
+ * 顯示價格資訊表格。
+ *
+ * 自備款、房貸金額、房屋總價每間都有；年利率、期數等列只有有房貸時才顯示。
+ *
+ * @param {object} detail 房產明細
+ */
 function renderPriceRows(detail) {
   const { price, mortgage, totalPrice } = detail;
   const tbody = document.getElementById("priceRows");
@@ -76,12 +132,12 @@ function renderPriceRows(detail) {
   addPriceRow(
     tbody,
     "自備款",
-    `${downPaymentPercent}｜${formatFull(price.downPayment)}`,
+    `${downPaymentPercent} ｜ ${formatFull(price.downPayment)}`,
   );
   addPriceRow(
     tbody,
     "房貸金額",
-    `${loanAmountPercent}｜${formatFull(price.loanAmount)}`,
+    `${loanAmountPercent} ｜ ${formatFull(price.loanAmount)}`,
   );
 
   if (detail.hasMortgage) {
@@ -90,7 +146,7 @@ function renderPriceRows(detail) {
     addPriceRow(
       tbody,
       "房貸期數",
-      `${price.years} 年｜${mortgage.totalPeriods} 期`,
+      `${price.years} 年 ｜ ${mortgage.totalPeriods} 期`,
     );
     addPriceRow(tbody, "貸款開始日期", price.startDate.replaceAll("-", " / "));
     addPriceRow(
