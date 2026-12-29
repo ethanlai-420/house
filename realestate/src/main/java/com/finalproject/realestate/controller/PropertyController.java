@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.finalproject.realestate.dto.AmortizationSchedule;
 import com.finalproject.realestate.dto.PropertyBrief;
 import com.finalproject.realestate.dto.PropertyDetail;
 import com.finalproject.realestate.dto.PropertySummary;
@@ -64,5 +65,16 @@ public class PropertyController {
     @GetMapping("/{id}")
     public PropertyDetail getPropertyDetail(@PathVariable long id) {
         return propertyService.getPropertyDetail(id);
+    }
+
+    /**
+     * {@code GET /api/properties/{id}/schedule}：單一房產的攤還表，給各別房產頁的長條圖。
+     *
+     * @param id 房產 id，從網址取得
+     * @return 攤還表；找不到房產或沒有房貸時回應 404
+     */
+    @GetMapping("/{id}/schedule")
+    public AmortizationSchedule getAmortizationSchedule(@PathVariable long id) {
+        return propertyService.getAmortizationSchedule(id);
     }
 }
