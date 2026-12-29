@@ -1,5 +1,5 @@
 /**
- * @file 各別房產頁：依網址的 `id` 讀取房產明細，顯示 KPI、基本資訊、價格資訊。
+ * @file 各別房產頁：依網址的 `id` 讀取房產明細，顯示 KPI、基本資訊、價格資訊、下一期應繳。
  *
  * 網址：`/realestate/detail.html?id=1`
  */
@@ -27,6 +27,7 @@ async function loadDetail() {
   renderKpi(detail);
   renderBasicInfo(detail);
   renderPriceRows(detail);
+  renderNext(detail);
 }
 
 /**
@@ -163,6 +164,54 @@ function renderPriceRows(detail) {
 
   // 房屋總價
   addPriceRow(tbody, "房屋總價", formatFull(totalPrice));
+}
+
+/**
+ * 顯示下一期應繳：第幾期、金額、本金與利息的比例。
+ *
+ * - 沒有房貸：不顯示這張卡片
+ * - 已還清：顯示「已還清」，不顯示圖例與長條
+ *
+ * @param {object} detail 房產明細
+ */
+function renderNext(detail) {
+  if (!detail.hasMortgage) return; // 沒有房貸：卡片維持隱藏
+
+  // 拿掉 nextCard 的 d-none
+  document.getElementById("nextCard").classList.remove("d-none");
+
+  const next = detail.mortgage.next;
+
+  if (next === null) {
+    // nextPayment 顯示「已還清」，並隱藏 nextBar
+    document.getElementById("nextPayment").textContent = "已繳清";
+    document.getElementById("nextBar").classList.add("d-none");
+    return;
+  }
+
+  // 填 nextPeriod、nextPayment、nextBreakdown
+  document.getElementById("nextPeriod").textContent = `第 ${next.period} 期`;
+  document.getElementById("nextPayment").textContent =
+    `${formatFull(next.payment)}`;
+
+  // 算本金、利息各佔 next.payment 的百分比，設定兩段長條的寬度
+  const nextPrincipalBar = document.getElementById("nextPrincipalBar");
+  const nextInterestBar = document.getElementById("nextInterestBar");
+
+  // 算百分比
+  const principalPercent = (next.principal / next.payment) * 100;
+  const interestPercent = (next.interest / next.payment) * 100;
+
+  // 設定寬度
+  nextPrincipalBar.style.width = `${principalPercent}%`;
+  nextInterestBar.style.width = `${interestPercent}%`;
+
+  // 建立比例長條圖的圖例
+  document.getElementById("nextPrincipal").textContent =
+    `${next.principal.toLocaleString("zh-TW")}（${formatPercent(principalPercent)}）`;
+
+  document.getElementById("nextInterest").textContent =
+    `${next.interest.toLocaleString("zh-TW")}（${formatPercent(interestPercent)}）`;
 }
 
 loadDetail();

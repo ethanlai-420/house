@@ -100,6 +100,39 @@
                       <tbody id="priceRows"></tbody>
                     </table>
                   </div>
+                  <!-- 下一期應繳：有房貸才顯示 -->
+                  <div class="card d-none" id="nextCard">
+                    <div class="card-header">
+                      <h3 class="card-title">下一期應繳</h3>
+                      <div
+                        class="card-actions text-secondary"
+                        id="nextPeriod"
+                      ></div>
+                    </div>
+                    <div class="card-body">
+                      <div class="h2 mb-3" id="nextPayment">—</div>
+                      <div
+                        class="d-flex justify-content-between text-secondary mb-2"
+                        id="nextBreakdown"
+                      >
+                        <div>
+                          <span class="re-dot"></span>本金
+                          <span id="nextPrincipal"></span>
+                        </div>
+                        <div>
+                          <span class="re-dot re-int"></span>利息
+                          <span id="nextInterest"></span>
+                        </div>
+                      </div>
+                      <div class="progress re-progress" id="nextBar">
+                        <div class="progress-bar" id="nextPrincipalBar"></div>
+                        <div
+                          class="progress-bar re-int"
+                          id="nextInterestBar"
+                        ></div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- 右欄：房貸摘要，6-3 再做 -->
