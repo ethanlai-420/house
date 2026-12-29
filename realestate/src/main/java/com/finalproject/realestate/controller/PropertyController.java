@@ -55,6 +55,12 @@ public class PropertyController {
         return propertyService.getSummary();
     }
 
+    /**
+     * {@code GET /api/properties/{id}}：單一房產的明細，給各別房產頁。
+     *
+     * @param id 房產 id，從網址取得
+     * @return 房產明細；找不到或不屬於目前使用者時回應 404
+     */
     @GetMapping("/{id}")
     public PropertyDetail getPropertyDetail(@PathVariable long id) {
         return propertyService.getPropertyDetail(id);
