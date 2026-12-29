@@ -1,5 +1,5 @@
 /**
- * @file 各別房產頁：依網址的 `id` 讀取房產明細，顯示 KPI、基本資訊、價格資訊、下一期應繳。
+ * @file 各別房產頁：依網址的 `id` 讀取房產明細，顯示 KPI、基本資訊、價格資訊、下一期應繳、房貸摘要。
  *
  * 網址：`/realestate/detail.html?id=1`
  */
@@ -28,6 +28,7 @@ async function loadDetail() {
   renderBasicInfo(detail);
   renderPriceRows(detail);
   renderNext(detail);
+  renderLoan(detail);
 }
 
 /**
@@ -184,7 +185,8 @@ function renderNext(detail) {
 
   if (next === null) {
     // nextPayment 顯示「已還清」，並隱藏 nextBar
-    document.getElementById("nextPayment").textContent = "已繳清";
+    document.getElementById("nextPayment").textContent = "已還清";
+    document.getElementById("nextBreakdown").classList.add("d-none");
     document.getElementById("nextBar").classList.add("d-none");
     return;
   }
@@ -212,6 +214,114 @@ function renderNext(detail) {
 
   document.getElementById("nextInterest").textContent =
     `${next.interest.toLocaleString("zh-TW")}（${formatPercent(interestPercent)}）`;
+}
+
+/**
+ * 顯示房貸摘要：本金、利息、總繳款三個區塊。
+ *
+ * - 沒有房貸：改顯示「這間房產無房貸，整間都是你的」
+ * - 已還清：剩餘期數顯示「已還清」
+ *
+ * @param {object} detail 房產明細
+ */
+function renderLoan(detail) {
+  if (!detail.hasMortgage) {
+    // 拿掉 noLoanCard 的 d-none，然後 return
+    document.getElementById("noLoanCard").classList.remove("d-none");
+    return;
+  }
+
+  // 先宣告常數price, mortgage
+  const price = detail.price;
+  const mortgage = detail.mortgage;
+
+  // 拿掉 loanCard 的 d-none
+  document.getElementById("loanCard").classList.remove("d-none");
+
+  // 房貸摘要右邊小字(年利率｜年數)
+  document.getElementById("loanTerms").textContent =
+    `年利率 ${formatPercent(price.annualRate)} ｜ ${price.years} 年`;
+
+  // 本金區塊
+  // 剩餘期數
+  const remainingPeriod = mortgage.totalPeriods - mortgage.paidPeriods;
+  const remainingYears = Math.floor(remainingPeriod / 12);
+  const remainingMonths = remainingPeriod % 12;
+
+  // 進度條
+  document.getElementById("principalBar").style.width =
+    `${mortgage.paidPrincipalPercent}%`;
+
+  // 欄位金額
+  document.getElementById("remainingTerm").textContent =
+    remainingPeriod === 0
+      ? "已還清"
+      : `剩餘 ${remainingYears}年${remainingMonths}個月（${remainingPeriod} 期）`;
+
+  document.getElementById("principalPercent").textContent =
+    `已還本金 ${formatPercent(mortgage.paidPrincipalPercent)}`;
+
+  document.getElementById("paidPeriods").textContent =
+    `已繳 ${mortgage.paidPeriods} / ${mortgage.totalPeriods} 期`;
+
+  document.getElementById("paidPrincipal").textContent = formatFull(
+    mortgage.paidPrincipal,
+  );
+  document.getElementById("loanBalance").textContent = formatFull(
+    detail.remainingPrincipal,
+  );
+  document.getElementById("loanAmount").textContent = formatFull(
+    price.loanAmount,
+  );
+
+  // 利息區塊
+  // 欄位金額
+  document.getElementById("paidInterest").textContent = formatFull(
+    mortgage.paidInterest,
+  );
+  document.getElementById("totalInterest").textContent = formatFull(
+    mortgage.totalInterest,
+  );
+
+  // 比例
+  document.getElementById("interestPercent").textContent = formatPercent(
+    mortgage.totalInterestPercent,
+  );
+
+  document.getElementById("interestBar").style.width =
+    `${mortgage.totalInterestPercent}%`;
+
+  // 小字備註
+  document.getElementById("interestPer100").textContent =
+    `每借 100 元，約多付 ${Math.round(mortgage.totalInterestPercent)} 元利息`;
+
+  document.getElementById("interestRate").textContent =
+    `以目前利率 ${formatPercent(price.annualRate)} 估算`;
+
+  // 總繳款區塊
+  // 欄位金額
+  document.getElementById("paidPayment").textContent = formatFull(
+    mortgage.paidPayment,
+  );
+
+  document.getElementById("totalPayment").textContent = formatFull(
+    mortgage.totalPayment,
+  );
+
+  // 進度條
+  document.getElementById("paymentPercent").textContent = formatPercent(
+    mortgage.paidPaymentPercent,
+  );
+
+  const paidPrincipalWidth =
+    (mortgage.paidPrincipal / mortgage.totalPayment) * 100;
+  const paidInterestWidth =
+    (mortgage.paidInterest / mortgage.totalPayment) * 100;
+
+  document.getElementById("paymentPrincipalBar").style.width =
+    `${paidPrincipalWidth}%`;
+  document.getElementById("paymentInterestBar").style.width =
+    `${paidInterestWidth}%`;
 }
 
 loadDetail();

@@ -135,8 +135,126 @@
                   </div>
                 </div>
 
-                <!-- 右欄：房貸摘要，6-3 再做 -->
-                <div class="col-lg-6"></div>
+                <!-- 右欄：房貸摘要 -->
+                <div class="col-lg-6">
+                  <!-- 有房貸 -->
+                  <div class="card d-none" id="loanCard">
+                    <div class="card-header">
+                      <h3 class="card-title">房貸摘要</h3>
+                      <div
+                        class="card-actions text-secondary"
+                        id="loanTerms"
+                      ></div>
+                    </div>
+
+                    <!-- 本金 -->
+                    <div class="card-body">
+                      <h4>本金</h4>
+                      <div class="mb-2" id="remainingTerm"></div>
+                      <div class="progress re-progress">
+                        <div class="progress-bar" id="principalBar"></div>
+                      </div>
+                      <div
+                        class="d-flex justify-content-between text-secondary mt-1 mb-3"
+                      >
+                        <div id="principalPercent"></div>
+                        <div id="paidPeriods"></div>
+                      </div>
+                      <div class="row">
+                        <div class="col-4">
+                          <div class="subheader">已還本金</div>
+                          <div class="fw-medium" id="paidPrincipal">—</div>
+                        </div>
+                        <div class="col-4">
+                          <div class="subheader">房貸餘額</div>
+                          <div class="fw-medium" id="loanBalance">—</div>
+                        </div>
+                        <div class="col-4">
+                          <div class="subheader">總本金</div>
+                          <div class="fw-medium" id="loanAmount">—</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 利息 -->
+                    <div class="card-body">
+                      <h4>利息</h4>
+                      <div class="row">
+                        <div class="col-6">
+                          <div class="subheader">已繳利息</div>
+                          <div class="fw-medium" id="paidInterest">—</div>
+                        </div>
+                        <div class="col-6">
+                          <div class="subheader">預估總利息</div>
+                          <div class="fw-medium" id="totalInterest">—</div>
+                        </div>
+                      </div>
+
+                      <div class="border-top mt-3 pt-3">
+                        <div class="d-flex justify-content-between mb-2">
+                          <div class="text-secondary">
+                            預估總利息 ÷ 總貸款金額
+                          </div>
+                          <div class="fw-medium" id="interestPercent"></div>
+                        </div>
+                        <div class="progress re-progress re-gray">
+                          <div
+                            class="progress-bar re-int"
+                            id="interestBar"
+                          ></div>
+                        </div>
+                        <div
+                          class="d-flex justify-content-between text-secondary mt-1"
+                        >
+                          <div id="interestPer100"></div>
+                          <div id="interestRate"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 總繳款 -->
+                    <div class="card-body">
+                      <h4>總繳款（本金＋利息）</h4>
+                      <div class="row">
+                        <div class="col-6">
+                          <div class="subheader">已繳款</div>
+                          <div class="fw-medium" id="paidPayment">—</div>
+                        </div>
+                        <div class="col-6">
+                          <div class="subheader">預估總繳款</div>
+                          <div class="fw-medium" id="totalPayment">—</div>
+                        </div>
+                      </div>
+
+                      <div class="border-top mt-3 pt-3">
+                        <div class="d-flex justify-content-between mb-2">
+                          <div class="text-secondary">已繳款 ÷ 預估總繳款</div>
+                          <div class="fw-medium" id="paymentPercent"></div>
+                        </div>
+                        <div class="progress re-progress re-gray">
+                          <div
+                            class="progress-bar"
+                            id="paymentPrincipalBar"
+                          ></div>
+                          <div
+                            class="progress-bar re-int"
+                            id="paymentInterestBar"
+                          ></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 無房貸 -->
+                  <div class="card d-none" id="noLoanCard">
+                    <div class="card-header">
+                      <h3 class="card-title">房貸摘要</h3>
+                    </div>
+                    <div class="card-body text-secondary text-center">
+                      這間房產無房貸，整間都是你的
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

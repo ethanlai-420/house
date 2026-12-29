@@ -45,3 +45,8 @@
 .re-dot.re-int {
   background-color: var(--c-int);
 }
+
+/* 軌道改成灰色：用在沒有「未還本金」意思的長條 */
+.re-progress.re-gray {
+  background-color: var(--tblr-progress-bg);
+}
