@@ -3,10 +3,13 @@ package com.finalproject.realestate.controller;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.finalproject.realestate.dto.AmortizationSchedule;
 import com.finalproject.realestate.dto.PropertyBrief;
+import com.finalproject.realestate.dto.PropertyDetail;
 import com.finalproject.realestate.dto.PropertySummary;
 import com.finalproject.realestate.service.PropertyService;
 
@@ -51,5 +54,27 @@ public class PropertyController {
     @GetMapping("/summary")
     public PropertySummary getSummary() {
         return propertyService.getSummary();
+    }
+
+    /**
+     * {@code GET /api/properties/{id}}：單一房產的明細，給各別房產頁。
+     *
+     * @param id 房產 id，從網址取得
+     * @return 房產明細；找不到或不屬於目前使用者時回應 404
+     */
+    @GetMapping("/{id}")
+    public PropertyDetail getPropertyDetail(@PathVariable long id) {
+        return propertyService.getPropertyDetail(id);
+    }
+
+    /**
+     * {@code GET /api/properties/{id}/schedule}：單一房產的攤還表，給各別房產頁的長條圖。
+     *
+     * @param id 房產 id，從網址取得
+     * @return 攤還表；找不到房產或沒有房貸時回應 404
+     */
+    @GetMapping("/{id}/schedule")
+    public AmortizationSchedule getAmortizationSchedule(@PathVariable long id) {
+        return propertyService.getAmortizationSchedule(id);
     }
 }

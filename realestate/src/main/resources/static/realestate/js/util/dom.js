@@ -65,3 +65,16 @@ function createProgressBar(percent, className = "") {
   // 回傳軌道
   return reProgressDiv;
 }
+
+/**
+ * 設定某個元素的文字。
+ *
+ * @example
+ * setElementText("totalPrice", "NT$ 12,000,000");
+ *
+ * @param {string} id 元素的 id
+ * @param {string} text 要顯示的文字
+ */
+function setElementText(id, text) {
+  document.getElementById(id).textContent = text;
+}

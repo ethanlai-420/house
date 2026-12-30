@@ -1,3 +1,5 @@
+/* ===== 顏色 ===== */
+
 /* 模組 C 分類色：本金、未繳本金、利息 */
 :root {
   --c-prin: #2b5f9e;
@@ -11,12 +13,105 @@
   --c-int: #d4a65a;
 }
 
+/* UI 風格規範：把 Tabler 的顏色換成規範的暖色 */
+:root {
+  --tblr-body-bg: #f7f5f2; /* 頁面底色 */
+  --tblr-body-color: #1e1c18; /* 主要文字 */
+  --tblr-heading-color: #1e1c18; /* 標題、金額 */
+  --tblr-secondary: #6a6560; /* 次要文字 */
+  --tblr-border-color: #dedad4; /* 邊框、分隔線 */
+  --re-shade: #eeebe6; /* 區塊標題、總計列、表頭的底色 */
+  --re-track: #e4e0da; /* 長條的灰色軌道 */
+  --re-icon-bg: #e8e4de; /* 圖示方塊底色 */
+  --re-icon: #5a5550; /* 圖示線條 */
+}
+
+/* ===== 卡片 ===== */
+
+/* 大圓角、細邊框、不要陰影 */
+.card {
+  --tblr-card-border-radius: 14px;
+  --tblr-card-border-color: var(--tblr-border-color);
+  --tblr-card-box-shadow: none;
+}
+
+/* 卡片裡面的卡片：圓角小一點 */
+.card .card {
+  --tblr-card-border-radius: 10px;
+}
+
+.page-title {
+  font-size: 1.5rem;
+}
+
+/* 灰底：房貸摘要的區塊標題、價格資訊的總計列 */
+.re-shade {
+  background-color: var(--re-shade);
+  --tblr-table-bg: var(--re-shade);
+}
+
+/* 基本資訊：一格一個外框，左邊圖示、右邊文字 */
+.re-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 12px;
+  border: 1px solid var(--tblr-border-color);
+  border-radius: 10px;
+}
+.re-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background-color: var(--re-icon-bg);
+  color: var(--re-icon);
+}
+.re-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* 價格資訊：表格外框 */
+.re-box {
+  overflow: hidden; /* 讓灰底不要超出圓角 */
+  border: 1px solid var(--tblr-border-color);
+  border-radius: 10px;
+}
+.re-box tr:last-child td {
+  border-bottom: 0; /* 最後一列不用底線，外框就是底線 */
+}
+.re-box tr:not(.re-shade) td:first-child {
+  color: var(--tblr-secondary); /* 左邊的欄位名稱用灰色 */
+}
+
+/* 視窗較窄時，房貸摘要的金額縮小一點，避免折行 */
+@media (max-width: 1399px) {
+  #loanCard .h2 {
+    font-size: 1.125rem;
+  }
+}
+
+/* ===== 進度條、圖表 ===== */
+
 /* 模組 C 進度條：顏色（列表、明細共用） */
 .re-progress {
   background-color: var(--c-prin-rest);
 }
 .re-progress .progress-bar {
   background-color: var(--c-prin);
+}
+.re-progress .progress-bar.re-int {
+  background-color: var(--c-int);
+}
+
+/* 軌道改成灰色：用在沒有「未還本金」意思的長條 */
+.re-progress.re-gray {
+  background-color: var(--re-track);
 }
 
 /* 列表用的迷你尺寸 */
@@ -25,7 +120,25 @@
   height: 4px;
 }
 
+/* 圖例圓點：預設本金色，加 re-int 為利息色 */
+.re-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background-color: var(--c-prin);
+}
+.re-dot.re-int {
+  background-color: var(--c-int);
+}
+
 /* 總覽頁：房產占比圖（上方長條 16px＋下方圖例） */
 #shareChart {
   height: 65px;
+}
+
+/* 明細頁：每月本金與利息長條圖 */
+#scheduleChart {
+  height: 260px;
 }

@@ -2,15 +2,21 @@ package com.finalproject.realestate.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.finalproject.realestate.dto.AmortizationSchedule;
 import com.finalproject.realestate.dto.PropertyBrief;
+import com.finalproject.realestate.dto.PropertyDetail;
 import com.finalproject.realestate.dto.PropertySummary;
 import com.finalproject.realestate.entity.PropertyEntity;
 import com.finalproject.realestate.entity.PropertyMortgageEntity;
+import com.finalproject.realestate.exception.PropertyNotFoundException;
 import com.finalproject.realestate.repository.PropertyRepository;
 import com.finalproject.realestate.util.MathTools;
 
@@ -21,6 +27,8 @@ import com.finalproject.realestate.util.MathTools;
  * <p>2. 取得房貸狀態：{@link #getMortgageStatus(PropertyInformation)}
  * <p>3. 計算房產總覽，供總覽頁上方KPI使用：{@link #getSummary()}
  * <p>4. 取得目前使用者的房產列表，供總覽頁下方的表格使用：{@link #getPropertyBriefs()}
+ * <p>5. 取得某一間房產的明細，供各別房產頁使用：{@link #getPropertyDetail(long)}
+ * <p>6. 取得某一間房產的攤還表，供各別房產頁的長條圖使用：{@link #getAmortizationSchedule(long)}
  */
 @Service
 public class PropertyService {
@@ -181,6 +189,169 @@ public class PropertyService {
                     paidPrincipalPercent));
         }
         return briefs;
+    }
+
+    /**
+     * 取得目前使用者某一間房產的明細，供各別房產頁使用。
+     *
+     * <p>沒有房貸的房產：
+     * <ul>
+     * <li>{@link PropertyDetail#remainingPrincipal()} 為 0，{@link PropertyDetail#equity()} 等於總價</li>
+     * <li>{@link PropertyDetail#ltvPercent()}、{@link PropertyDetail#mortgage()} 為 {@code null}</li>
+     * <li>{@link PropertyDetail#price()} 的貸款金額為 0，年利率、年數、開始日期為 {@code null}</li>
+     * </ul>
+     *
+     * @param id 房產 id
+     * @return 房產明細
+     * @throws PropertyNotFoundException id 不存在，或房產不屬於目前使用者
+     */
+    @Transactional(readOnly = true)
+    public PropertyDetail getPropertyDetail(long id) {
+        // 用 findByIdAndUserId 查詢，找不到就丟 PropertyNotFoundException
+        PropertyEntity entity = propertyRepository.findByIdAndUserId(id, currentUserId())
+                .orElseThrow(() -> new PropertyNotFoundException(id));
+
+        // 取得今天（台灣時間），用 toInformation 轉成 PropertyInformation
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Taipei"));
+        PropertyInformation information = toInformation(entity, today);
+
+        // 沒有房貸時的預設值
+        BigDecimal remainingPrincipal = BigDecimal.ZERO;
+        BigDecimal ltvPercent = null;
+        LocalDate startDate = null;
+        PropertyDetail.Mortgage mortgage = null;
+
+        if (information.hasMortgage()) {
+            // 取得房貸狀態 status
+            MortgageStatus status = getMortgageStatus(information);
+
+            // 換掉 remainingPrincipal
+            remainingPrincipal = status.remainingPrincipal();
+
+            // 換掉 ltvPercent
+            ltvPercent = MathTools.percent(remainingPrincipal, information.totalPrice());
+
+            // 換掉 startDate
+            startDate = entity.getMortgage().getStartDate();
+
+            // 換掉 mortgage
+            mortgage = toMortgage(information, status);
+        }
+
+        // 計算淨值 equity
+        BigDecimal equity = information.totalPrice().subtract(remainingPrincipal);
+
+        // 建立 price
+        PropertyDetail.Price price = new PropertyDetail.Price(information.downPayment(), information.loanAmount(),
+                information.annualRate(), information.years(), startDate);
+
+        // return new PropertyDetail(...)
+        return new PropertyDetail(id, information.name(), information.age(), information.city(),
+                information.district(), information.area(), information.totalPrice(), information.hasMortgage(),
+                remainingPrincipal, equity,
+                ltvPercent, price, mortgage);
+    }
+
+    /**
+     * 將房貸狀態轉成明細 API 的房貸摘要，並補上每月應繳。
+     *
+     * <p>只用在有房貸的房產。例：板橋（k = 65）的每月應繳為 36,451，下一期為第 66 期。
+     *
+     * @param information 房產資訊，用來計算每月應繳
+     * @param status      繳完第 k 期時的房貸狀態
+     * @return 房貸摘要；已還清時 {@link PropertyDetail.Mortgage#next()} 為 {@code null}
+     */
+    private PropertyDetail.Mortgage toMortgage(PropertyInformation information, MortgageStatus status) {
+
+        // 每月應繳
+        BigDecimal monthlyPayment = MortgageCalculator.payment(information.loanAmount(), information.annualRate(),
+                status.totalPeriods());
+
+        // 已繳期數
+        int paidPeriods = status.paidPeriods();
+
+        // 總期數
+        int totalPeriods = status.totalPeriods();
+
+        // 已還本金
+        BigDecimal paidPrincipal = status.paidPrincipal();
+
+        // 已還本金 ÷ 貸款金額（%，小數 1 位）
+        BigDecimal paidPrincipalPercent = status.paidPrincipalPercent();
+
+        // 已繳利息（第 1～k 期加總）
+        BigDecimal paidInterest = status.paidInterest();
+
+        // 總利息（第 1～n 期加總）
+        BigDecimal totalInterest = status.totalInterest();
+
+        // 總利息 ÷ 貸款金額（%，小數 1 位）
+        BigDecimal totalInterestPercent = status.totalInterestPercent();
+
+        // 已繳款（第 1～k 期應繳加總）
+        BigDecimal paidPayment = status.paidPayment();
+
+        // 總繳款（第 1～n 期應繳加總）
+        BigDecimal totalPayment = status.totalPayment();
+
+        // 已繳款 ÷ 總繳款（%，小數 1 位）
+        BigDecimal paidPaymentPercent = status.paidPaymentPercent();
+
+        // 組成下一期 next，已還清時是 null
+        AmortizationRow nextRow = status.nextRow();
+
+        PropertyDetail.Next next = nextRow != null
+                ? new PropertyDetail.Next(nextRow.period(), nextRow.payment(), nextRow.principal(),
+                        nextRow.interest())
+                : null;
+
+        // return new PropertyDetail.Mortgage(...)
+        return new PropertyDetail.Mortgage(monthlyPayment, paidPeriods, totalPeriods, paidPrincipal,
+                paidPrincipalPercent,
+                paidInterest, totalInterest, totalInterestPercent, paidPayment, totalPayment, paidPaymentPercent, next);
+    }
+
+    /**
+     * 取得某一間房產的攤還表，供各別房產頁的「每月本金與利息」長條圖使用。
+     *
+     * <p>第 1 期的繳款月份是貸款開始的下個月。例：2021-06-15 開始，第 1 期為 2021-07。
+     *
+     * @param id 房產 id
+     * @return 目前期數、總期數，以及第 1～n 期的本金、利息、房貸餘額
+     * @throws PropertyNotFoundException id 不存在、房產不屬於目前使用者，或沒有房貸
+     */
+    @Transactional(readOnly = true)
+    public AmortizationSchedule getAmortizationSchedule(long id) {
+        // 取得 entity、today、information（和 getPropertyDetail 開頭一樣）
+        PropertyEntity entity = propertyRepository.findByIdAndUserId(id, currentUserId())
+                .orElseThrow(() -> new PropertyNotFoundException(id));
+
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Taipei"));
+
+        PropertyInformation information = toInformation(entity, today);
+
+        // 沒有房貸就沒有攤還表，也回 404
+        if (!information.hasMortgage()) {
+            throw new PropertyNotFoundException(id);
+        }
+
+        List<AmortizationRow> table = getAmortizationTable(information);
+
+        // 每一期轉成 Period
+        YearMonth startMonth = YearMonth.from(entity.getMortgage().getStartDate());
+        List<AmortizationSchedule.Period> periods = new ArrayList<>();
+
+        for (AmortizationRow row : table) {
+            int period = row.period(); // 當期期數
+            YearMonth yearMonth = startMonth.plusMonths(row.period()); // 當期年/月
+            BigDecimal principal = row.principal(); // 當期應繳本金
+            BigDecimal interest = row.interest(); // 當期應繳利息
+            BigDecimal balance = row.endingPrincipal(); // 期末本金
+
+            periods.add(new AmortizationSchedule.Period(period, yearMonth, principal, interest, balance));
+        }
+
+        return new AmortizationSchedule(information.paidPeriods(), table.size(), periods);
     }
 
     /**
