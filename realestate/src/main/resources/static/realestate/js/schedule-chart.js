@@ -1,7 +1,7 @@
 /**
  * @file 各別房產頁的「每月本金與利息」長條圖。
  *
- * 需要先載入 ECharts、`util/chart.js`（`cssVar`）、`util/format.js`。
+ * 需要先載入 ECharts、`util/chart.js`（`cssVar`）、`util/dom.js`（`setElementText`）、`util/format.js`。
  */
 
 /**
@@ -39,10 +39,7 @@ function renderScheduleChart(schedule) {
   const chart = echarts.getInstanceByDom(el) || echarts.init(el);
   const { currentPeriod, totalPeriods, periods } = schedule;
 
-  setElementText(
-    "scheduleMeta",
-    `已繳 ${currentPeriod} 期 / ${totalPeriods} 期`,
-  );
+  setElementText("scheduleMeta", `已繳 ${currentPeriod} / ${totalPeriods} 期`);
 
   // 已繳的實色、未繳的淡色
   const toBar = (p, value) => ({

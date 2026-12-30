@@ -39,7 +39,7 @@
                     <div class="card-body">
                       <div class="subheader">總價</div>
                       <div class="h1" id="totalPrice">—</div>
-                      <div class="text-secondary">自備款＋貸款金額</div>
+                      <div class="text-secondary">自備款＋房貸金額</div>
                     </div>
                   </div>
                 </div>
@@ -77,15 +77,15 @@
                       <div class="row">
                         <div class="col-4">
                           <div class="subheader">地點</div>
-                          <div id="location">—</div>
+                          <div class="fw-medium" id="location">—</div>
                         </div>
                         <div class="col-4">
                           <div class="subheader">屋齡</div>
-                          <div id="age">—</div>
+                          <div class="fw-medium" id="age">—</div>
                         </div>
                         <div class="col-4">
                           <div class="subheader">坪數</div>
-                          <div id="ping">—</div>
+                          <div class="fw-medium" id="ping">—</div>
                         </div>
                       </div>
                     </div>
@@ -105,7 +105,7 @@
                     <div class="card-header">
                       <h3 class="card-title">下一期應繳</h3>
                       <div
-                        class="card-actions text-secondary"
+                        class="card-actions text-secondary me-0"
                         id="nextPeriod"
                       ></div>
                     </div>
@@ -142,14 +142,16 @@
                     <div class="card-header">
                       <h3 class="card-title">房貸摘要</h3>
                       <div
-                        class="card-actions text-secondary"
+                        class="card-actions text-secondary me-0"
                         id="loanTerms"
                       ></div>
                     </div>
 
                     <!-- 本金 -->
+                    <div class="card-header py-2 re-shade">
+                      <h4 class="mb-0">本金</h4>
+                    </div>
                     <div class="card-body">
-                      <h4>本金</h4>
                       <div class="mb-2" id="remainingTerm"></div>
                       <div class="progress re-progress">
                         <div class="progress-bar" id="principalBar"></div>
@@ -163,39 +165,41 @@
                       <div class="row">
                         <div class="col-4">
                           <div class="subheader">已還本金</div>
-                          <div class="fw-medium" id="paidPrincipal">—</div>
+                          <div class="h3 mb-0" id="paidPrincipal">—</div>
                         </div>
                         <div class="col-4">
                           <div class="subheader">房貸餘額</div>
-                          <div class="fw-medium" id="loanBalance">—</div>
+                          <div class="h3 mb-0" id="loanBalance">—</div>
                         </div>
                         <div class="col-4">
                           <div class="subheader">總本金</div>
-                          <div class="fw-medium" id="loanAmount">—</div>
+                          <div class="h3 mb-0" id="loanAmount">—</div>
                         </div>
                       </div>
                     </div>
 
                     <!-- 利息 -->
+                    <div class="card-header py-2 re-shade border-top">
+                      <h4 class="mb-0">利息</h4>
+                    </div>
                     <div class="card-body">
-                      <h4>利息</h4>
                       <div class="row">
                         <div class="col-6">
                           <div class="subheader">已繳利息</div>
-                          <div class="fw-medium" id="paidInterest">—</div>
+                          <div class="h3 mb-0" id="paidInterest">—</div>
                         </div>
                         <div class="col-6">
                           <div class="subheader">預估總利息</div>
-                          <div class="fw-medium" id="totalInterest">—</div>
+                          <div class="h3 mb-0" id="totalInterest">—</div>
                         </div>
                       </div>
 
                       <div class="border-top mt-3 pt-3">
                         <div class="d-flex justify-content-between mb-2">
                           <div class="text-secondary">
-                            預估總利息 ÷ 總貸款金額
+                            預估總利息 ÷ 總房貸金額
                           </div>
-                          <div class="fw-medium" id="interestPercent"></div>
+                          <div class="h3 mb-0" id="interestPercent"></div>
                         </div>
                         <div class="progress re-progress re-gray">
                           <div
@@ -213,23 +217,25 @@
                     </div>
 
                     <!-- 總繳款 -->
+                    <div class="card-header py-2 re-shade border-top">
+                      <h4 class="mb-0">總繳款（本金＋利息）</h4>
+                    </div>
                     <div class="card-body">
-                      <h4>總繳款（本金＋利息）</h4>
                       <div class="row">
                         <div class="col-6">
                           <div class="subheader">已繳款</div>
-                          <div class="fw-medium" id="paidPayment">—</div>
+                          <div class="h3 mb-0" id="paidPayment">—</div>
                         </div>
                         <div class="col-6">
                           <div class="subheader">預估總繳款</div>
-                          <div class="fw-medium" id="totalPayment">—</div>
+                          <div class="h3 mb-0" id="totalPayment">—</div>
                         </div>
                       </div>
 
                       <div class="border-top mt-3 pt-3">
                         <div class="d-flex justify-content-between mb-2">
                           <div class="text-secondary">已繳款 ÷ 預估總繳款</div>
-                          <div class="fw-medium" id="paymentPercent"></div>
+                          <div class="h3 mb-0" id="paymentPercent"></div>
                         </div>
                         <div class="progress re-progress re-gray">
                           <div
@@ -263,7 +269,7 @@
                   <div class="card d-none" id="scheduleCard">
                     <div class="card-header">
                       <h3 class="card-title">每月本金與利息</h3>
-                      <div class="card-actions text-secondary">
+                      <div class="card-actions text-secondary me-0">
                         <span class="re-dot"></span>本金
                         <span class="re-dot re-int ms-2"></span>利息
                         <span class="ms-3" id="scheduleMeta"></span>
@@ -288,7 +294,7 @@
     <script src="/realestate/js/util/chart.js"></script>
     <script src="/realestate/js/util/dom.js"></script>
     <script src="/realestate/js/util/format.js"></script>
-    <script src="/realestate/js/detail.js"></script>
     <script src="/realestate/js/schedule-chart.js"></script>
+    <script src="/realestate/js/detail.js"></script>
   </body>
 </html>

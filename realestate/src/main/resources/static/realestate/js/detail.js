@@ -121,7 +121,7 @@ function renderPriceRows(detail) {
   const tbody = document.getElementById("priceRows");
   tbody.replaceChildren(); // 先清空，避免重複
 
-  // 自備款、貸款金額（每間都有）
+  // 自備款、房貸金額（每間都有）
   const downPaymentPercent = formatPercent(
     (price.downPayment / totalPrice) * 100,
   ); // 自備款比例
@@ -163,6 +163,7 @@ function renderPriceRows(detail) {
 
   // 房屋總價
   addPriceRow(tbody, "房屋總價", formatFull(totalPrice));
+  tbody.lastElementChild.classList.add("fw-bold", "re-shade"); // 把表格的最後一列（總價）變成粗體＋灰底。
 }
 
 /**

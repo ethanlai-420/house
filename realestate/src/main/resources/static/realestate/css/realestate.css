@@ -55,3 +55,9 @@
 #scheduleChart {
   height: 260px;
 }
+
+/* 灰底：房貸摘要的區塊標題、價格資訊的總計列 */
+.re-shade {
+  background-color: var(--tblr-gray-100);
+  --tblr-table-bg: var(--tblr-gray-100);
+}
