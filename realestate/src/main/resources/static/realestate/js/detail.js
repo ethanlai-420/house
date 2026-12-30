@@ -78,7 +78,7 @@ function renderKpi(detail) {
  */
 function renderBasicInfo(detail) {
   // 地點
-  setElementText("location", `${detail.city} | ${detail.district}`);
+  setElementText("location", `${detail.city}${detail.district}`);
 
   // 屋齡
   setElementText("age", `${detail.age} 年`);

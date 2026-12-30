@@ -75,8 +75,15 @@ function renderScheduleChart(schedule) {
     xAxis: {
       type: "category",
       data: periods.map((p) => p.period),
+      axisLine: { show: false }, // 不畫橫軸的線
+      axisTick: { show: false }, // 不畫刻度
     },
-    yAxis: { type: "value" },
+    yAxis: {
+      type: "value",
+      splitLine: {
+        lineStyle: { type: "dashed", color: cssVar("--tblr-border-color") }, // 虛線格線，和卡片邊框同色
+      },
+    },
     series: [
       {
         name: "本金",
