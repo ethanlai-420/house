@@ -44,33 +44,31 @@ async function loadDetail() {
  */
 function renderKpi(detail) {
   // 標題：房產名稱
-  document.getElementById("name").textContent = detail.name;
+  setElementText("name", detail.name);
 
   // 麵包屑導航
-  document.getElementById("breadcrumbName").textContent = detail.name;
+  setElementText("breadcrumbName", detail.name);
 
   // 總價
-  document.getElementById("totalPrice").textContent = formatFull(
-    detail.totalPrice,
-  );
+  setElementText("totalPrice", formatFull(detail.totalPrice));
 
   // 房貸餘額&貸款成數：分為無房貸、已還清、仍在繳
-  const balance = document.getElementById("remainingPrincipal");
-  const ltv = document.getElementById("ltvPercent");
-
   if (!detail.hasMortgage) {
-    balance.textContent = "—";
-    ltv.textContent = "無房貸";
+    setElementText("remainingPrincipal", "—");
+    setElementText("ltvPercent", "無房貸");
   } else if (detail.mortgage.next === null) {
-    balance.textContent = formatFull(detail.remainingPrincipal);
-    ltv.textContent = "已還清";
+    setElementText("remainingPrincipal", formatFull(detail.remainingPrincipal));
+    setElementText("ltvPercent", "已還清");
   } else {
-    balance.textContent = formatFull(detail.remainingPrincipal);
-    ltv.textContent = `貸款成數：${formatPercent(detail.ltvPercent)}`;
+    setElementText("remainingPrincipal", formatFull(detail.remainingPrincipal));
+    setElementText(
+      "ltvPercent",
+      `貸款成數：${formatPercent(detail.ltvPercent)}`,
+    );
   }
 
   // 淨值
-  document.getElementById("equity").textContent = formatFull(detail.equity);
+  setElementText("equity", formatFull(detail.equity));
 }
 
 /**
@@ -80,14 +78,13 @@ function renderKpi(detail) {
  */
 function renderBasicInfo(detail) {
   // 地點
-  document.getElementById("location").textContent =
-    `${detail.city} | ${detail.district}`;
+  setElementText("location", `${detail.city} | ${detail.district}`);
 
   // 屋齡
-  document.getElementById("age").textContent = `${detail.age} 年`;
+  setElementText("age", `${detail.age} 年`);
 
   // 坪數
-  document.getElementById("ping").textContent = `${detail.ping} 坪`;
+  setElementText("ping", `${detail.ping} 坪`);
 }
 
 /**
@@ -186,16 +183,15 @@ function renderNext(detail) {
 
   if (next === null) {
     // nextPayment 顯示「已還清」，並隱藏 nextBar
-    document.getElementById("nextPayment").textContent = "已還清";
+    setElementText("nextPayment", "已還清");
     document.getElementById("nextBreakdown").classList.add("d-none");
     document.getElementById("nextBar").classList.add("d-none");
     return;
   }
 
   // 填 nextPeriod、nextPayment、nextBreakdown
-  document.getElementById("nextPeriod").textContent = `第 ${next.period} 期`;
-  document.getElementById("nextPayment").textContent =
-    `${formatFull(next.payment)}`;
+  setElementText("nextPeriod", `第 ${next.period} 期`);
+  setElementText("nextPayment", formatFull(next.payment));
 
   // 算本金、利息各佔 next.payment 的百分比，設定兩段長條的寬度
   const nextPrincipalBar = document.getElementById("nextPrincipalBar");
@@ -210,11 +206,14 @@ function renderNext(detail) {
   nextInterestBar.style.width = `${interestPercent}%`;
 
   // 建立比例長條圖的圖例
-  document.getElementById("nextPrincipal").textContent =
-    `${next.principal.toLocaleString("zh-TW")}（${formatPercent(principalPercent)}）`;
-
-  document.getElementById("nextInterest").textContent =
-    `${next.interest.toLocaleString("zh-TW")}（${formatPercent(interestPercent)}）`;
+  setElementText(
+    "nextPrincipal",
+    `${next.principal.toLocaleString("zh-TW")}（${formatPercent(principalPercent)}）`,
+  );
+  setElementText(
+    "nextInterest",
+    `${next.interest.toLocaleString("zh-TW")}（${formatPercent(interestPercent)}）`,
+  );
 }
 
 /**
@@ -240,8 +239,10 @@ function renderLoan(detail) {
   document.getElementById("loanCard").classList.remove("d-none");
 
   // 房貸摘要右邊小字(年利率｜年數)
-  document.getElementById("loanTerms").textContent =
-    `年利率 ${formatPercent(price.annualRate)} ｜ ${price.years} 年`;
+  setElementText(
+    "loanTerms",
+    `年利率 ${formatPercent(price.annualRate)} ｜ ${price.years} 年`,
+  );
 
   // 本金區塊
   // 剩餘期數
@@ -254,65 +255,63 @@ function renderLoan(detail) {
     `${mortgage.paidPrincipalPercent}%`;
 
   // 欄位金額
-  document.getElementById("remainingTerm").textContent =
+  setElementText(
+    "remainingTerm",
     remainingPeriod === 0
       ? "已還清"
-      : `剩餘 ${remainingYears}年${remainingMonths}個月（${remainingPeriod} 期）`;
-
-  document.getElementById("principalPercent").textContent =
-    `已還本金 ${formatPercent(mortgage.paidPrincipalPercent)}`;
-
-  document.getElementById("paidPeriods").textContent =
-    `已繳 ${mortgage.paidPeriods} / ${mortgage.totalPeriods} 期`;
-
-  document.getElementById("paidPrincipal").textContent = formatFull(
-    mortgage.paidPrincipal,
+      : `剩餘 ${remainingYears} 年 ${remainingMonths} 個月（${remainingPeriod} 期）`,
   );
-  document.getElementById("loanBalance").textContent = formatFull(
-    detail.remainingPrincipal,
+
+  setElementText(
+    "principalPercent",
+    `已還本金 ${formatPercent(mortgage.paidPrincipalPercent)}`,
   );
-  document.getElementById("loanAmount").textContent = formatFull(
-    price.loanAmount,
+
+  setElementText(
+    "paidPeriods",
+    `已繳 ${mortgage.paidPeriods} / ${mortgage.totalPeriods} 期`,
   );
+
+  setElementText("paidPrincipal", formatFull(mortgage.paidPrincipal));
+
+  setElementText("loanBalance", formatFull(detail.remainingPrincipal));
+
+  setElementText("loanAmount", formatFull(price.loanAmount));
 
   // 利息區塊
   // 欄位金額
-  document.getElementById("paidInterest").textContent = formatFull(
-    mortgage.paidInterest,
-  );
-  document.getElementById("totalInterest").textContent = formatFull(
-    mortgage.totalInterest,
-  );
+  setElementText("paidInterest", formatFull(mortgage.paidInterest));
+
+  setElementText("totalInterest", formatFull(mortgage.totalInterest));
 
   // 比例
-  document.getElementById("interestPercent").textContent = formatPercent(
-    mortgage.totalInterestPercent,
+  setElementText(
+    "interestPercent",
+    formatPercent(mortgage.totalInterestPercent),
   );
 
   document.getElementById("interestBar").style.width =
     `${mortgage.totalInterestPercent}%`;
 
   // 小字備註
-  document.getElementById("interestPer100").textContent =
-    `每借 100 元，約多付 ${Math.round(mortgage.totalInterestPercent)} 元利息`;
+  setElementText(
+    "interestPer100",
+    `每借 100 元，約多付 ${Math.round(mortgage.totalInterestPercent)} 元利息`,
+  );
 
-  document.getElementById("interestRate").textContent =
-    `以目前利率 ${formatPercent(price.annualRate)} 估算`;
+  setElementText(
+    "interestRate",
+    `以目前利率 ${formatPercent(price.annualRate)} 估算`,
+  );
 
   // 總繳款區塊
   // 欄位金額
-  document.getElementById("paidPayment").textContent = formatFull(
-    mortgage.paidPayment,
-  );
+  setElementText("paidPayment", formatFull(mortgage.paidPayment));
 
-  document.getElementById("totalPayment").textContent = formatFull(
-    mortgage.totalPayment,
-  );
+  setElementText("totalPayment", formatFull(mortgage.totalPayment));
 
   // 進度條
-  document.getElementById("paymentPercent").textContent = formatPercent(
-    mortgage.paidPaymentPercent,
-  );
+  setElementText("paymentPercent", formatPercent(mortgage.paidPaymentPercent));
 
   const paidPrincipalWidth =
     (mortgage.paidPrincipal / mortgage.totalPayment) * 100;

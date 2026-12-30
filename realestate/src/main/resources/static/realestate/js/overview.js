@@ -21,21 +21,18 @@ async function loadSummary() {
   const summary = await response.json();
 
   // 把 summary 裡的 totalPrice、count、remainingPrincipal、ltvPercent、equity 填入對應的 HTML 元素
-  const totalPrice = formatWan(summary.totalPrice);
-  document.getElementById("totalPrice").textContent = totalPrice;
+  setElementText("totalPrice", formatWan(summary.totalPrice));
 
-  const count = `${summary.count}筆房產`;
-  document.getElementById("count").textContent = count;
+  setElementText("count", `${summary.count} 筆房產`);
 
-  const remainingPrincipal = formatWan(summary.remainingPrincipal);
-  document.getElementById("remainingPrincipal").textContent =
-    remainingPrincipal;
+  setElementText("remainingPrincipal", formatWan(summary.remainingPrincipal));
 
-  const ltvPercent = formatPercent(summary.ltvPercent);
-  document.getElementById("ltvPercent").textContent = `貸款成數：${ltvPercent}`;
+  setElementText(
+    "ltvPercent",
+    `貸款成數：${formatPercent(summary.ltvPercent)}`,
+  );
 
-  const equity = formatWan(summary.equity);
-  document.getElementById("equity").textContent = equity;
+  setElementText("equity", formatWan(summary.equity));
 }
 
 /**
