@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.List;
 
@@ -18,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.finalproject.realestate.dto.AmortizationSchedule;
 import com.finalproject.realestate.dto.PropertyBrief;
 import com.finalproject.realestate.dto.PropertyDetail;
 import com.finalproject.realestate.dto.PropertySummary;
@@ -145,14 +147,17 @@ public class PropertyServiceTest {
             PropertyDetail banqiao = propertyService.getPropertyDetail(1L); // 板橋
 
             assertEquals("板橋溫馨三房", banqiao.name());
+            assertEquals("新北市", banqiao.city());
+            assertEquals("板橋區", banqiao.district());
             assertEquals(thisYear - 2018, banqiao.age());
             assertThat(banqiao.ping()).isEqualByComparingTo("30.5");
             assertTrue(banqiao.hasMortgage());
+            assertThat(banqiao.totalPrice()).isEqualByComparingTo("12000000");
             assertThat(banqiao.remainingPrincipal()).isEqualByComparingTo("8299953");
             assertThat(banqiao.equity()).isEqualByComparingTo("3700047");
             assertThat(banqiao.ltvPercent()).isEqualByComparingTo("69.2");
 
-            // pricec層級：downPayment ~ startDate
+            // price層級：downPayment ~ startDate
             PropertyDetail.Price price = banqiao.price();
 
             assertThat(price.downPayment()).isEqualByComparingTo("2400000");
@@ -199,7 +204,7 @@ public class PropertyServiceTest {
             assertThat(tainan.equity()).isEqualByComparingTo("8500000");
             assertNull(tainan.ltvPercent());
 
-            // pricec層級：downPayment ~ startDate
+            // price層級：downPayment ~ startDate
             PropertyDetail.Price price = tainan.price();
 
             assertThat(price.downPayment()).isEqualByComparingTo("8500000");
@@ -216,6 +221,49 @@ public class PropertyServiceTest {
         @Test
         void 找不到_丟例外() {
             assertThrows(PropertyNotFoundException.class, () -> propertyService.getPropertyDetail(999L));
+        }
+    }
+
+    @Nested
+    class GetAmortizationSchedule_取得攤還表測試 {
+        @Test
+        void 板橋_有房貸() {
+            AmortizationSchedule schedule = propertyService.getAmortizationSchedule(1L);
+
+            // currentPeriod、totalPeriods
+            assertEquals(65, schedule.currentPeriod());
+            assertEquals(360, schedule.totalPeriods());
+
+            // first（第1期）、current（第 65 期）、last（第 360 期
+            AmortizationSchedule.Period first = schedule.periods().get(0);
+            AmortizationSchedule.Period current = schedule.periods().get(64);
+            AmortizationSchedule.Period last = schedule.periods().get(359);
+
+            // 每一期檢查 period、yearMonth、principal、interest、balance
+            // 第一期
+            assertEquals(1, first.period());
+            assertEquals(YearMonth.of(2021, 7), first.yearMonth());
+            assertThat(first.principal()).isEqualByComparingTo("18851");
+            assertThat(first.interest()).isEqualByComparingTo("17600");
+            assertThat(first.balance()).isEqualByComparingTo("9581149");
+            // 當期
+            assertEquals(65, current.period());
+            assertEquals(YearMonth.of(2026, 11), current.yearMonth());
+            assertThat(current.principal()).isEqualByComparingTo("21196");
+            assertThat(current.interest()).isEqualByComparingTo("15255");
+            assertThat(current.balance()).isEqualByComparingTo("8299953");
+
+            // 最後一期
+            assertEquals(360, last.period());
+            assertEquals(YearMonth.of(2051, 6), last.yearMonth());
+            assertThat(last.principal()).isEqualByComparingTo("36532");
+            assertThat(last.interest()).isEqualByComparingTo("67");
+            assertThat(last.balance()).isEqualByComparingTo("0");
+        }
+
+        @Test
+        void 台南_無房貸_丟例外() {
+            assertThrows(PropertyNotFoundException.class, () -> propertyService.getAmortizationSchedule(3L));
         }
     }
 }
