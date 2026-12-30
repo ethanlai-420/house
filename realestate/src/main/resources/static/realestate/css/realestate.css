@@ -50,3 +50,8 @@
 .re-progress.re-gray {
   background-color: var(--tblr-progress-bg);
 }
+
+/* 明細頁：每月本金與利息長條圖 */
+#scheduleChart {
+  height: 260px;
+}

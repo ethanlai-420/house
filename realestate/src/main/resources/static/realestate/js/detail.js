@@ -29,6 +29,7 @@ async function loadDetail() {
   renderPriceRows(detail);
   renderNext(detail);
   renderLoan(detail);
+  if (detail.hasMortgage) loadSchedule(id);
 }
 
 /**
