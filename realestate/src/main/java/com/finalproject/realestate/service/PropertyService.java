@@ -3,7 +3,6 @@ package com.finalproject.realestate.service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,9 +14,10 @@ import com.finalproject.realestate.dto.PropertyBrief;
 import com.finalproject.realestate.dto.PropertyDetail;
 import com.finalproject.realestate.dto.PropertySummary;
 import com.finalproject.realestate.entity.PropertyEntity;
-import com.finalproject.realestate.entity.PropertyMortgageEntity;
 import com.finalproject.realestate.exception.PropertyNotFoundException;
 import com.finalproject.realestate.repository.PropertyRepository;
+import com.finalproject.realestate.service.context.PropertyContext;
+import com.finalproject.realestate.service.context.PropertyInformation;
 import com.finalproject.realestate.service.mortgage.AmortizationRow;
 import com.finalproject.realestate.service.mortgage.AmortizationTable;
 import com.finalproject.realestate.service.mortgage.MortgageCalculator;
@@ -37,12 +37,12 @@ import com.finalproject.realestate.util.MathTools;
 @Service
 public class PropertyService {
 
-    // 欄位：private final 的 PropertyRepository
     private final PropertyRepository propertyRepository;
+    private final PropertyContext propertyContext;
 
-    // 建構式：接收 PropertyRepository
-    public PropertyService(PropertyRepository propertyRepository) {
+    public PropertyService(PropertyRepository propertyRepository, PropertyContext propertyContext) {
         this.propertyRepository = propertyRepository;
+        this.propertyContext = propertyContext;
     }
 
     /**
@@ -95,10 +95,10 @@ public class PropertyService {
     public PropertySummary getSummary() {
 
         // 今天（台灣時間）
-        LocalDate today = LocalDate.now(ZoneId.of("Asia/Taipei"));
+        LocalDate today = propertyContext.today();
 
         // 取得使用者userId的房產清單propertyEntities
-        List<PropertyEntity> propertyEntities = propertyRepository.findByUserId(currentUserId());
+        List<PropertyEntity> propertyEntities = propertyRepository.findByUserId(propertyContext.currentUserId());
 
         // 項目1：房產筆數
         int count = propertyEntities.size();
@@ -107,7 +107,7 @@ public class PropertyService {
         BigDecimal remainingPrincipal = BigDecimal.ZERO;
 
         for (PropertyEntity entity : propertyEntities) {
-            PropertyInformation information = toInformation(entity, today);
+            PropertyInformation information = propertyContext.toInformation(entity, today);
 
             // 項目2：房產總金額 ＝所有房產（自備款 ＋ 貸款）加總
             totalPrice = totalPrice.add(information.totalPrice());
@@ -136,7 +136,7 @@ public class PropertyService {
      *
      * <p>流程與 {@link #getSummary()} 相同，但不加總，每間房產各組成一筆：
      * <p>{@link PropertyRepository#findByUserId(Long)} 讀取房產 →
-     * {@link #toInformation(PropertyEntity, LocalDate)} 轉成計算用資料 →
+     * {@link PropertyContext#toInformation(PropertyEntity, LocalDate)} 轉成計算用資料 →
      * 有房貸時以 {@link #getMortgageStatus(PropertyInformation)} 取得房貸狀態 →
      * 組成 {@link PropertyBrief}。
      *
@@ -157,16 +157,16 @@ public class PropertyService {
         List<PropertyBrief> briefs = new ArrayList<>();
 
         // 今天（台灣時間）
-        LocalDate today = LocalDate.now(ZoneId.of("Asia/Taipei"));
+        LocalDate today = propertyContext.today();
 
         // 取得使用者userId的房產清單propertyEntities
-        List<PropertyEntity> propertyEntities = propertyRepository.findByUserId(currentUserId());
+        List<PropertyEntity> propertyEntities = propertyRepository.findByUserId(propertyContext.currentUserId());
 
         // 依照PropertyBrief項目，依序取得並且填入
         for (PropertyEntity entity : propertyEntities) {
 
             // 將這筆房產轉成計算用的 PropertyInformation
-            PropertyInformation information = toInformation(entity, today);
+            PropertyInformation information = propertyContext.toInformation(entity, today);
 
             long id = entity.getId();
             String name = information.name();
@@ -212,12 +212,12 @@ public class PropertyService {
     @Transactional(readOnly = true)
     public PropertyDetail getPropertyDetail(long id) {
         // 用 findByIdAndUserId 查詢，找不到就丟 PropertyNotFoundException
-        PropertyEntity entity = propertyRepository.findByIdAndUserId(id, currentUserId())
+        PropertyEntity entity = propertyRepository.findByIdAndUserId(id, propertyContext.currentUserId())
                 .orElseThrow(() -> new PropertyNotFoundException(id));
 
         // 取得今天（台灣時間），用 toInformation 轉成 PropertyInformation
-        LocalDate today = LocalDate.now(ZoneId.of("Asia/Taipei"));
-        PropertyInformation information = toInformation(entity, today);
+        LocalDate today = propertyContext.today();
+        PropertyInformation information = propertyContext.toInformation(entity, today);
 
         // 沒有房貸時的預設值
         BigDecimal remainingPrincipal = BigDecimal.ZERO;
@@ -327,12 +327,12 @@ public class PropertyService {
     @Transactional(readOnly = true)
     public AmortizationSchedule getAmortizationSchedule(long id) {
         // 取得 entity、today、information（和 getPropertyDetail 開頭一樣）
-        PropertyEntity entity = propertyRepository.findByIdAndUserId(id, currentUserId())
+        PropertyEntity entity = propertyRepository.findByIdAndUserId(id, propertyContext.currentUserId())
                 .orElseThrow(() -> new PropertyNotFoundException(id));
 
-        LocalDate today = LocalDate.now(ZoneId.of("Asia/Taipei"));
+        LocalDate today = propertyContext.today();
 
-        PropertyInformation information = toInformation(entity, today);
+        PropertyInformation information = propertyContext.toInformation(entity, today);
 
         // 沒有房貸就沒有攤還表，也回 404
         if (!information.hasMortgage()) {
@@ -356,68 +356,5 @@ public class PropertyService {
         }
 
         return new AmortizationSchedule(information.paidPeriods(), table.size(), periods);
-    }
-
-    /**
-     * 目前使用者的 id。
-     *
-     * <p>個人版還沒有登入功能，固定回傳 1；合併時改成從登入狀態取得，其他地方不用改。
-     */
-    private Long currentUserId() {
-        return 1L;
-    }
-
-    /**
-     * 某房產資料的轉換(資料庫格式 -> 房產資訊)：{@code PropertyEntity}轉換為{@code PropertyInformation}
-     * <p>要計算的欄位：
-     * <ul>
-     *   <li>屋齡 ＝ {@code today} 的年份 − 建成年份</li>
-     *   <li>已繳期數 k ＝ 補登期數 ＋ 繳款紀錄筆數</li>
-     * </ul>
-     *
-     * <p>沒有房貸時：{@code loanAmount} 是 0，{@code annualRate}、{@code years}、{@code paidPeriods} 是 {@code null}。
-     * 
-     * <p>欄位對照（資料庫 → PropertyInformation）：
-     * <ul>
-     *   <li>{@link PropertyEntity#getName()} → {@link PropertyInformation#name()}</li>
-     *   <li>{@link PropertyEntity#getDownPayment()} → {@link PropertyInformation#downPayment()}</li>
-     *   <li>{@link PropertyMortgageEntity#getLoanAmount()} → {@link PropertyInformation#loanAmount()}</li>
-     *   <li>{@link PropertyMortgageEntity#getAnnualRate()} → {@link PropertyInformation#annualRate()}</li>
-     *   <li>{@link PropertyMortgageEntity#getYears()} → {@link PropertyInformation#years()}</li>
-     *   <li>{@link PropertyMortgageEntity#getBackfilledPeriods()} + {@link PropertyMortgageEntity#getPayments()}次數 → {@link PropertyInformation#paidPeriods()}</li>
-     * </ul>
-     * 
-     * @param house 房產資料庫{@link PropertyEntity}
-     * @param today 今天日期，以計算屋齡
-     * @return 轉換後的房產資訊{@code PropertyInformation}
-     */
-    private PropertyInformation toInformation(PropertyEntity house, LocalDate today) {
-
-        // 對照基本資訊
-        String name = house.getName(); // 房產名稱
-        String city = house.getCity(); // 城市名稱
-        String district = house.getDistrict(); // 行政區
-        int age = today.getYear() - house.getBuildYear(); // 屋齡
-        BigDecimal area = house.getPing(); // 坪數
-
-        // 對照價格資訊
-        BigDecimal downPayment = house.getDownPayment(); // 自備款
-
-        // 對照房貸資訊
-        PropertyMortgageEntity mortgage = house.getMortgage();
-
-        // 有房貸則計算，無房貸則null(除了loanAmount = 0)
-        if (mortgage == null) {
-            return new PropertyInformation(name, city, district, age, area, downPayment, BigDecimal.ZERO, null, null,
-                    null);
-        }
-
-        BigDecimal loanAmount = mortgage.getLoanAmount(); // 房貸金額
-        BigDecimal annualRate = mortgage.getAnnualRate(); // 年利率
-        Integer years = mortgage.getYears(); // 貸款年數
-        Integer paidPeriods = mortgage.getBackfilledPeriods() + mortgage.getPayments().size(); // 已繳期數 = 補登期數 + 後來繳納期數
-
-        return new PropertyInformation(name, city, district, age, area, downPayment, loanAmount, annualRate, years,
-                paidPeriods);
     }
 }

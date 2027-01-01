@@ -24,6 +24,7 @@ import com.finalproject.realestate.dto.PropertyBrief;
 import com.finalproject.realestate.dto.PropertyDetail;
 import com.finalproject.realestate.dto.PropertySummary;
 import com.finalproject.realestate.exception.PropertyNotFoundException;
+import com.finalproject.realestate.service.context.PropertyInformation;
 import com.finalproject.realestate.service.mortgage.AmortizationRow;
 import com.finalproject.realestate.service.mortgage.MortgageStatus;
 
