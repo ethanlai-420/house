@@ -18,6 +18,10 @@ import com.finalproject.realestate.entity.PropertyEntity;
 import com.finalproject.realestate.entity.PropertyMortgageEntity;
 import com.finalproject.realestate.exception.PropertyNotFoundException;
 import com.finalproject.realestate.repository.PropertyRepository;
+import com.finalproject.realestate.service.mortgage.AmortizationRow;
+import com.finalproject.realestate.service.mortgage.AmortizationTable;
+import com.finalproject.realestate.service.mortgage.MortgageCalculator;
+import com.finalproject.realestate.service.mortgage.MortgageStatus;
 import com.finalproject.realestate.util.MathTools;
 
 /**

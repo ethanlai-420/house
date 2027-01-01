@@ -1,6 +1,7 @@
-package com.finalproject.realestate.service;
+package com.finalproject.realestate.service.mortgage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 

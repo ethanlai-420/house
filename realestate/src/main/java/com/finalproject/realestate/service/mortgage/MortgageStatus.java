@@ -1,7 +1,8 @@
-package com.finalproject.realestate.service;
+package com.finalproject.realestate.service.mortgage;
 
 import java.math.BigDecimal;
 import java.util.List;
+
 import com.finalproject.realestate.util.MathTools;
 
 /**

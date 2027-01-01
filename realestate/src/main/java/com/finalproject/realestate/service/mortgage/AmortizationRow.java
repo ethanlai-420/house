@@ -1,4 +1,4 @@
-package com.finalproject.realestate.service;
+package com.finalproject.realestate.service.mortgage;
 
 import java.math.BigDecimal;
 
@@ -24,11 +24,11 @@ import java.math.BigDecimal;
  * @param endingPrincipal    期末本金（繳完這一期後的剩餘本金；最後一期是 0）
  */
 public record AmortizationRow(
-        int period, // 期數
-        BigDecimal beginningPrincipal, // 期初本金
-        BigDecimal interest, // 當期應繳利息
-        BigDecimal payment, // 每期應繳金額
-        BigDecimal principal, // 當期應繳本金
-        BigDecimal endingPrincipal // 期末本金
+                int period, // 期數
+                BigDecimal beginningPrincipal, // 期初本金
+                BigDecimal interest, // 當期應繳利息
+                BigDecimal payment, // 每期應繳金額
+                BigDecimal principal, // 當期應繳本金
+                BigDecimal endingPrincipal // 期末本金
 ) {
 }

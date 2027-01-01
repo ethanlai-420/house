@@ -1,8 +1,8 @@
-package com.finalproject.realestate.service;
+package com.finalproject.realestate.service.mortgage;
 
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 攤還表產生器：依銀行算法產生第 1～n 期的完整攤還表。

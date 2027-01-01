@@ -1,6 +1,7 @@
-package com.finalproject.realestate.service;
+package com.finalproject.realestate.service.mortgage;
 
-import java.math.*;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 

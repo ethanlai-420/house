@@ -4,7 +4,16 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import jakarta.persistence.*;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 
 /**
  * 一筆房貸的原始條件，對應 {@code mortgages} 表。
@@ -85,7 +94,7 @@ public class PropertyMortgageEntity {
      * 補登期數：新增房產時，從貸款開始日期算到當天已經過的期數，不扣款。
      *
      * <p>新增後就固定不變；之後只有按「繳房貸」會讓已繳期數增加。
-     * <p>以 {@link com.finalproject.realestate.service.MortgageCalculator#paidPeriods} 計算。
+     * <p>以 {@link com.finalproject.realestate.service.mortgage.MortgageCalculator#paidPeriods} 計算。
      *
      * @return 補登期數，0 以上
      */
