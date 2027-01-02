@@ -45,7 +45,35 @@ function renderDistrictOptions() {
   districtSelect.disabled = false;
 }
 
+/** 扣款帳戶清單，由 loadAccounts 填入。 */
+let accounts = [];
+
+/** 讀取扣款帳戶，並填入帳戶選單；新增房產後要重新呼叫，餘額才會更新。 */
+async function loadAccounts() {
+  // TODO 1：fetch "/api/properties/payment-accounts"，存進 accounts
+  const response = await fetch("/api/properties/payment-accounts");
+  const accounts = await response.json();
+
+  // TODO 2：找到 id="accountId" 的選單，清空，加入「請選擇」
+  const accountSelect = document.getElementById("accountId");
+  accountSelect.replaceChildren();
+  addOption(accountSelect, "", "請選擇");
+
+  // TODO 3：走訪 accounts，每個帳戶 addOption
+  for (const account of accounts) {
+    addOption(
+      accountSelect,
+      account.id,
+      `${account.name}｜${formatFull(account.balance)}`,
+    );
+  }
+  //         值：account.id
+  //         文字：國泰世華銀行（NT$ 3,000,000）→ 用樣板字串和 formatFull(account.balance)
+}
+
 document
   .getElementById("city")
   .addEventListener("change", renderDistrictOptions);
+
 loadDistricts();
+loadAccounts();
