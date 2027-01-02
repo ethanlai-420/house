@@ -78,3 +78,20 @@ function createProgressBar(percent, className = "") {
 function setElementText(id, text) {
   document.getElementById(id).textContent = text;
 }
+
+/**
+ * 在下拉選單最後加入一個選項。
+ *
+ * @example
+ * addOption(citySelect, "新北市", "新北市");
+ *
+ * @param {HTMLSelectElement} select 下拉選單
+ * @param {string | number} value 選項的值，送給後端用
+ * @param {string} text 顯示的文字
+ */
+function addOption(select, value, text) {
+  const option = document.createElement("option");
+  option.value = value;
+  option.textContent = text;
+  select.append(option);
+}

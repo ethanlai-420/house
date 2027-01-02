@@ -17,7 +17,14 @@
                 <h1 class="page-title">房地產總覽</h1>
               </div>
               <div class="col-auto">
-                <button class="btn btn-primary" type="button">新增房產</button>
+                <button
+                  class="btn btn-primary"
+                  type="button"
+                  data-bs-toggle="modal"
+                  data-bs-target="#addPropertyModal"
+                >
+                  新增房產
+                </button>
               </div>
             </div>
           </div>
@@ -110,11 +117,196 @@
         </main>
       </div>
     </div>
+
+    <!-- 新增房產對話框 -->
+    <div
+      class="modal fade"
+      id="addPropertyModal"
+      tabindex="-1"
+      aria-labelledby="addPropertyTitle"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <form class="modal-content" id="addPropertyForm" novalidate>
+          <div class="modal-header">
+            <h2 class="modal-title" id="addPropertyTitle">新增房產</h2>
+            <button
+              class="btn-close"
+              type="button"
+              data-bs-dismiss="modal"
+              aria-label="關閉"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            <!-- 基本資訊 -->
+            <h3 class="mb-3">基本資訊</h3>
+            <div class="row g-3">
+              <div class="col-md-8">
+                <label class="form-label required" for="name">名稱</label>
+                <input
+                  class="form-control"
+                  id="name"
+                  type="text"
+                  maxlength="50"
+                  placeholder="例：社區名稱"
+                />
+                <div class="invalid-feedback" id="nameError"></div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label required" for="age">屋齡（年）</label>
+                <input
+                  class="form-control"
+                  id="age"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                />
+                <div class="invalid-feedback" id="ageError"></div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label required" for="city">縣市</label>
+                <select class="form-select" id="city">
+                  <option value="">請選擇</option>
+                </select>
+                <div class="invalid-feedback" id="cityError"></div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label required" for="district"
+                  >鄉鎮市區</label
+                >
+                <select class="form-select" id="district" disabled>
+                  <option value="">請先選擇縣市</option>
+                </select>
+                <div class="invalid-feedback" id="districtError"></div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label required" for="ping">坪數</label>
+                <input
+                  class="form-control"
+                  id="ping"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                />
+                <div class="invalid-feedback" id="pingError"></div>
+              </div>
+            </div>
+
+            <!-- 價格資訊 -->
+            <h3 class="mt-4 mb-3">價格資訊</h3>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label required" for="downPayment"
+                  >自備款（元）</label
+                >
+                <input
+                  class="form-control"
+                  id="downPayment"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                />
+                <div class="invalid-feedback" id="downPaymentError"></div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label required" for="loanAmount"
+                  >貸款金額（元）</label
+                >
+                <input
+                  class="form-control"
+                  id="loanAmount"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  placeholder="沒有房貸請填 0"
+                />
+                <div class="invalid-feedback" id="loanAmountError"></div>
+              </div>
+            </div>
+
+            <!-- 房貸條件：貸款金額大於 0 才顯示 -->
+            <div class="row g-3 mt-0 d-none" id="mortgageFields">
+              <div class="col-md-4">
+                <label class="form-label required" for="annualRate"
+                  >年利率（%）</label
+                >
+                <input
+                  class="form-control"
+                  id="annualRate"
+                  type="number"
+                  min="0"
+                  max="20"
+                  step="0.001"
+                  placeholder="例：2.2"
+                />
+                <div class="invalid-feedback" id="annualRateError"></div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label required" for="years">貸款年數</label>
+                <input
+                  class="form-control"
+                  id="years"
+                  type="number"
+                  min="1"
+                  max="40"
+                  step="1"
+                  placeholder="例：30"
+                />
+                <div class="invalid-feedback" id="yearsError"></div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label required" for="startDate"
+                  >貸款開始日期</label
+                >
+                <input class="form-control" id="startDate" type="date" />
+                <div class="invalid-feedback" id="startDateError"></div>
+              </div>
+            </div>
+
+            <!-- 房屋總價：自動計算 -->
+            <div
+              class="re-shade rounded d-flex justify-content-between align-items-center px-3 py-2 mt-3"
+            >
+              <span>房屋總價（自備款＋貸款金額）</span>
+              <strong class="h3 mb-0" id="newTotalPrice">NT$ 0</strong>
+            </div>
+
+            <!-- 扣款帳戶 -->
+            <h3 class="mt-4 mb-3">扣款帳戶</h3>
+            <label class="form-label required" for="accountId"
+              >從哪個帳戶扣款</label
+            >
+            <select class="form-select" id="accountId">
+              <option value="">請選擇</option>
+            </select>
+            <div class="invalid-feedback" id="accountIdError"></div>
+            <div class="text-secondary mt-2" id="withdrawHint"></div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn me-auto" type="button" data-bs-dismiss="modal">
+              取消
+            </button>
+            <button
+              class="btn btn-primary"
+              id="addPropertySubmit"
+              type="submit"
+            >
+              確定
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <script src="/vendor/tabler/tabler.min.js"></script>
     <script src="/vendor/echarts/echarts.min.js"></script>
     <script src="/realestate/js/util/chart.js"></script>
     <script src="/realestate/js/util/dom.js"></script>
     <script src="/realestate/js/util/format.js"></script>
     <script src="/realestate/js/overview.js"></script>
+    <script src="/realestate/js/add-property.js"></script>
   </body>
 </html>
